@@ -1,0 +1,101 @@
+import Link from "next/link";
+import { Pic, str, WhatsAppIcon, whatsappUrl, type Ctx } from "./parts";
+
+function Actions({ ctx, className = "" }: { ctx: Ctx; className?: string }) {
+  const wa = whatsappUrl(ctx);
+  return (
+    <div className={`flex flex-wrap gap-3 ${className}`}>
+      {ctx.hasPage("contact") && <Link href={ctx.href("contact")} prefetch={false} className="btn">{str(ctx.one("hero"), "cta") || "Get in touch"}</Link>}
+      {wa && <a href={wa} className="btn ghost"><WhatsAppIcon />WhatsApp</a>}
+    </div>
+  );
+}
+
+export function Hero({ ctx, variant, overlay }: { ctx: Ctx; variant: string; overlay: boolean }) {
+  const hero = ctx.one("hero");
+  const headline = str(hero, "headline") || str(ctx.one("business"), "name") || ctx.bundle.site.name;
+  const sub = str(hero, "subheadline");
+  const image = str(hero, "image");
+  const top = overlay ? "pt-32" : "pt-16";
+
+  switch (variant) {
+    case "centered":
+      return (
+        <section className={`on-photo relative grid min-h-[88svh] place-items-center pb-16 ${top}`}>
+          <Pic src={image} priority sizes="100vw" className="!absolute inset-0" /><div className="shade even" />
+          <div className="wrap rise relative text-center"><h1 className="mx-auto max-w-5xl">{headline}</h1><p className="mx-auto mt-6 max-w-xl text-lg">{sub}</p><Actions ctx={ctx} className="mt-9 justify-center" /></div>
+        </section>
+      );
+    case "split":
+      return (
+        <section data-tone="default" className={`grid lg:min-h-[86svh] lg:grid-cols-2 ${overlay ? "pt-20 lg:pt-0" : ""}`}>
+          <div className="wrap rise flex flex-col justify-center py-16 lg:w-auto lg:max-w-2xl lg:px-14 lg:pt-28"><h1>{headline}</h1><p className="muted mt-6 max-w-lg text-lg">{sub}</p><Actions ctx={ctx} className="mt-9" /></div>
+          <Pic src={image} priority className="min-h-[58svh]" />
+        </section>
+      );
+    case "editorial":
+      return (
+        <section data-tone="default" className={`pb-12 ${overlay ? "pt-36" : "pt-14"}`}>
+          <div className="wrap rise"><h1 className="huge">{headline}</h1>
+            <div className="mt-10 grid gap-8 lg:grid-cols-12">
+              <Pic src={image} priority className="r aspect-[4/3] lg:col-span-8 lg:aspect-[16/9]" />
+              <div className="flex flex-col justify-end lg:col-span-4"><p className="text-lg">{sub}</p><Actions ctx={ctx} className="mt-7" /></div>
+            </div>
+          </div>
+        </section>
+      );
+    case "framed":
+      return (
+        <section data-tone="default" className={`pb-10 ${overlay ? "pt-24" : "pt-4"}`}>
+          <div className="relative mx-auto w-[min(100%-1.5rem,92rem)]">
+            <Pic src={image} priority sizes="100vw" className="r h-[52svh] lg:h-[78svh]" />
+            <div className="card rise relative mx-4 -mt-16 p-7 sm:p-10 lg:absolute lg:bottom-10 lg:left-10 lg:m-0 lg:max-w-xl"><h1 className="!text-[calc(clamp(2rem,1.4rem+2.4vw,3.5rem)*var(--hs))]">{headline}</h1><p className="muted mt-4">{sub}</p><Actions ctx={ctx} className="mt-7" /></div>
+          </div>
+        </section>
+      );
+    case "panorama":
+      return (
+        <section data-tone="default" className={overlay ? "pt-36" : "pt-16"}>
+          <div className="wrap rise text-center"><h1 className="mx-auto max-w-5xl">{headline}</h1><p className="muted mx-auto mt-6 max-w-xl text-lg">{sub}</p><Actions ctx={ctx} className="mt-8 justify-center" /></div>
+          <Pic src={image} priority sizes="100vw" className="mt-14 h-[46svh] lg:h-[62svh]" />
+        </section>
+      );
+    case "collage":
+      return (
+        <section data-tone="default" className={`pb-12 ${overlay ? "pt-36" : "pt-14"}`}>
+          <div className="wrap grid items-center gap-12 lg:grid-cols-12">
+            <div className="rise lg:col-span-5"><h1>{headline}</h1><p className="muted mt-6 text-lg">{sub}</p><Actions ctx={ctx} className="mt-8" /></div>
+            <div className="grid grid-cols-5 grid-rows-6 gap-4 lg:col-span-7 lg:h-[72svh]">
+              <Pic src={image} priority className="r col-span-3 row-span-6 min-h-96" />
+              <Pic src={str(hero, "image2")} className="r col-span-2 row-span-3" sizes="25vw" />
+              <Pic src={str(hero, "image3")} className="r col-span-2 row-span-3" sizes="25vw" />
+            </div>
+          </div>
+        </section>
+      );
+    case "panel":
+      return (
+        <section data-tone="primary" className={`relative ${overlay ? "pt-20" : ""}`}>
+          <div className="grid lg:min-h-[82svh] lg:grid-cols-[5fr_7fr]">
+            <div className="rise flex flex-col justify-between gap-12 px-6 py-14 sm:px-10 lg:px-14 lg:py-20"><p className="max-w-sm text-lg">{sub}</p><div><h1>{headline}</h1><Actions ctx={ctx} className="mt-9" /></div></div>
+            <Pic src={image} priority className="min-h-[50svh]" />
+          </div>
+        </section>
+      );
+    case "poster":
+      return (
+        <section className={`on-photo relative flex min-h-[94svh] flex-col justify-between pb-10 ${overlay ? "pt-32" : "pt-14"}`}>
+          <Pic src={image} priority sizes="100vw" className="!absolute inset-0" /><div className="shade even" />
+          <h1 className="huge wrap rise relative">{headline}</h1>
+          <div className="wrap relative flex flex-wrap items-end justify-between gap-8"><p className="max-w-md text-lg">{sub}</p><Actions ctx={ctx} /></div>
+        </section>
+      );
+    default:
+      return (
+        <section className={`on-photo relative flex min-h-[90svh] items-end pb-16 lg:pb-24 ${top}`}>
+          <Pic src={image} priority sizes="100vw" className="!absolute inset-0" /><div className="shade" />
+          <div className="wrap rise relative"><h1 className="max-w-4xl">{headline}</h1><p className="mt-6 max-w-xl text-lg">{sub}</p><Actions ctx={ctx} className="mt-9" /></div>
+        </section>
+      );
+  }
+}
