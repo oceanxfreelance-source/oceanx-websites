@@ -1,7 +1,7 @@
 "use server";
 
-import { isSupabaseConfigured } from "@/lib/env";
-import { createServiceClient } from "@/lib/supabase/server";
+import { isDatabaseConfigured } from "@/lib/env";
+import { createServiceClient } from "@/lib/db/server";
 import { TEMPLATES } from "@/lib/templates";
 import { allowRequest, visitorKey } from "@/server/rate-limit";
 import { asVisitor, check, UserError } from "@/server/result";
@@ -11,7 +11,7 @@ export async function sendEnquiry(input: unknown) {
   return asVisitor(async () => {
     const v = enquirySchema.parse(input);
     if (v.company_url) return; // honeypot
-    if (!isSupabaseConfigured) throw new UserError("Messages cannot be received yet because the database is not connected.");
+    if (!isDatabaseConfigured) throw new UserError("Messages cannot be received yet because the database is not connected.");
     if (!(await allowRequest("enquiry", await visitorKey(), 5, 600))) throw new UserError("Too many messages. Please try again in a few minutes.");
     const db = createServiceClient();
     const shipped = TEMPLATES.find((t) => t.demo.slug === v.website);

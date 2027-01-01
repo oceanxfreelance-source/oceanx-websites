@@ -9,9 +9,9 @@ import { check } from "@/server/result";
 export const metadata: Metadata = { title: "Activity log" };
 const TYPES = ["customer", "website", "domain", "template", "subscription", "payment", "plan", "enquiry", "change_request", "support_ticket", "profile", "settings", "billing"];
 export default async function ActivityLogs({ searchParams }: { searchParams: SearchParams }) {
-  const { supabase } = await requireAdmin();
+  const { db } = await requireAdmin();
   const list = await readList(searchParams, { sorts: ["created_at"], filters: { type: TYPES } });
-  let query = supabase.from("activity_logs").select("*, customers(id, business_name)", { count: "exact" }).order("created_at", { ascending: list.dir === "asc" }).range(list.from, list.to);
+  let query = db.from("activity_logs").select("*, customers(id, business_name)", { count: "exact" }).order("created_at", { ascending: list.dir === "asc" }).range(list.from, list.to);
   if (list.q) query = query.or(search(list.q, ["summary", "actor_label"]));
   if (list.filters.type) query = query.eq("entity_type", list.filters.type);
   const result = await query;

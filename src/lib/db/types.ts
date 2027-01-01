@@ -3,25 +3,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "graphql_public": {
-          Tables: {
-            [_ in never]: never
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "graphql":
-{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
-                           }
-          }
-          Enums: {
-            [_ in never]: never
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"public": {
+  "public": {
           Tables: {
             "activity_logs": {
                   Row: {
@@ -535,6 +517,51 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
+"create_login":
+{ Args: { "p_email": string,"p_full_name"?: string }; Returns: string
+                           },
+"find_login":
+{ Args: { "p_email": string }; Returns: { "id": string,"password_hash": string | null }[]
+                           },
+"login_password":
+{ Args: { "p_user": string }; Returns: string | null
+                           },
+"start_session":
+{ Args: { "p_token_hash": string,"p_user": string }; Returns: undefined
+                           },
+"session_profile":
+{ Args: { "p_token_hash": string }; Returns: { "id": string,"email": string,"full_name": string,"phone": string | null,"role": Database["public"]["Enums"]["user_role"],"is_active": boolean,"can_set_password": boolean }[]
+                           },
+"end_session":
+{ Args: { "p_token_hash": string }; Returns: undefined
+                           },
+"create_password_link":
+{ Args: { "p_token_hash": string,"p_user": string }; Returns: undefined
+                           },
+"use_password_link":
+{ Args: { "p_session_hash": string,"p_token_hash": string }; Returns: boolean
+                           },
+"set_login_password":
+{ Args: { "p_password_hash": string,"p_session_hash": string,"p_user": string }; Returns: undefined
+                           },
+"request_upload":
+{ Args: { "p_bucket": string,"p_name": string,"p_size": number,"p_type": string }; Returns: undefined
+                           },
+"confirm_upload":
+{ Args: { "p_bucket": string,"p_name": string }; Returns: undefined
+                           },
+"forget_object":
+{ Args: { "p_bucket": string,"p_name": string }; Returns: undefined
+                           },
+"object_uploaded":
+{ Args: { "p_bucket": string,"p_name": string }; Returns: boolean
+                           },
+"reserved_object":
+{ Args: { "p_bucket": string,"p_name": string }; Returns: { "mime_type": string,"size_bytes": number }[]
+                           },
+"unfinished_uploads":
+{ Args: Record<PropertyKey, never>; Returns: { "bucket": string,"name": string }[]
+                           },
             "admin_log":
 { Args: { "p_action": string,"p_customer"?: string,"p_entity": string,"p_entity_type": string,"p_message"?: string,"p_summary": string,"p_visible"?: boolean,"p_website"?: string }; Returns: undefined
                            },
@@ -555,9 +582,6 @@ isOneToOne: false
                            },
 "can_edit_content":
 { Args: { "p_collection": string,"p_website": string }; Returns: boolean
-                           },
-"can_upload_object":
-{ Args: { "p_bucket": string,"p_name": string }; Returns: boolean
                            },
 "change_subscription":
 { Args: { "p_action": string,"p_subscription": string }; Returns: undefined
@@ -829,11 +853,7 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "graphql_public": {
-          Enums: {
-            
-          }
-        },"public": {
+  "public": {
           Enums: {
             "account_status": ["active", "suspended"],"billing_cycle": ["monthly", "annual"],"domain_status": ["pending", "active", "error"],"enquiry_status": ["new", "contacted", "converted", "closed"],"payment_status": ["pending", "verified", "rejected"],"priority_level": ["low", "normal", "high", "urgent"],"request_status": ["submitted", "reviewing", "in_progress", "waiting_for_customer", "completed", "rejected"],"ssl_status": ["pending", "active", "error"],"subscription_status": ["pending", "active", "past_due", "suspended", "cancelled", "expired"],"template_status": ["draft", "active", "archived"],"ticket_status": ["open", "in_progress", "waiting_for_customer", "resolved", "closed"],"user_role": ["super_admin", "customer"],"website_status": ["draft", "setup_in_progress", "awaiting_customer", "awaiting_payment", "ready_for_review", "published", "suspended", "archived"]
           }

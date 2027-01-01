@@ -9,9 +9,9 @@ import { check } from "@/server/result";
 
 export const metadata: Metadata = { title: "Support" };
 export default async function Support({ searchParams }: { searchParams: SearchParams }) {
-  const { supabase } = await requireAdmin();
+  const { db } = await requireAdmin();
   const list = await readList(searchParams, { sorts: ["updated_at", "created_at", "priority"], filters: { status: statusOptions.ticket, priority: statusOptions.priority } });
-  let query = supabase.from("support_tickets").select("*, customers(business_name)", { count: "exact" }).order(list.sort, { ascending: list.dir === "asc" }).range(list.from, list.to);
+  let query = db.from("support_tickets").select("*, customers(business_name)", { count: "exact" }).order(list.sort, { ascending: list.dir === "asc" }).range(list.from, list.to);
   if (list.q) query = query.or(search(list.q, ["subject"]));
   if (list.filters.status) query = query.eq("status", list.filters.status as "open");
   if (list.filters.priority) query = query.eq("priority", list.filters.priority as "low");

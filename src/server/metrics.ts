@@ -11,6 +11,6 @@ export type Metrics = {
   subscriptions_by_status: Slice[]; subscriptions_by_plan: Slice[]; revenue_by_plan: Slice[]; websites_by_industry: Slice[]; templates_popular: Slice[];
 };
 export const getMetrics = cache(async () => {
-  const { supabase } = await requireAdmin();
-  return check(await supabase.rpc("admin_metrics")) as unknown as Metrics;
+  const { db } = await requireAdmin();
+  return check(await db.rpc("admin_metrics")) as unknown as Metrics;
 });

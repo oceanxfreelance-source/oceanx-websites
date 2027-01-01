@@ -2,63 +2,57 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { isSupabaseConfigured, SITE_URL } from "@/lib/env";
-import { createClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/db/server";
+import { isDatabaseConfigured } from "@/lib/env";
+import { checkPassword, hashPassword } from "../password";
 import { allowRequest, visitorKey } from "../rate-limit";
-import { asVisitor, UserError } from "../result";
+import { asVisitor, check, UserError } from "../result";
+import { endSession, openPasswordLink, readSession, savePassword, startSession } from "../session";
 
 const credentials = z.object({ email: z.string().trim().toLowerCase().max(200), password: z.string().min(1).max(200), next: z.string().optional() });
 
 export async function signIn(_: unknown, form: FormData) {
   return asVisitor(async () => {
-    if (!isSupabaseConfigured) throw new UserError("The database is not connected yet, so nobody can sign in.");
+    if (!isDatabaseConfigured) throw new UserError("The database is not connected yet, so nobody can sign in.");
     const v = credentials.parse(Object.fromEntries(form));
     if (!(await allowRequest("login", await visitorKey(), 10, 600)) || !(await allowRequest("login-email", v.email, 10, 600))) throw new UserError("Too many attempts. Wait ten minutes and try again.");
-    const supabase = await createClient();
-    const { error } = await supabase.auth.signInWithPassword(v);
-    if (error) throw new UserError("The email or password is not correct.");
+    const login = check(await createServiceClient().rpc("find_login", { p_email: v.email }))[0];
+    if (!(await checkPassword(v.password, login?.password_hash)) || !login) throw new UserError("The email or password is not correct.");
+    await startSession(login.id);
     // Only same-site paths are followed after signing in.
     redirect(v.next && /^\/(admin|dashboard)(\/[\w/-]*)?$/.test(v.next) ? v.next : "/admin/dashboard");
   });
 }
 
 export async function signOut() {
-  await (await createClient()).auth.signOut();
+  await endSession();
   redirect("/login");
-}
-
-export async function requestReset(_: unknown, form: FormData) {
-  return asVisitor(async () => {
-    if (!isSupabaseConfigured) throw new UserError("The database is not connected yet.");
-    const email = z.email().max(200).safeParse(String(form.get("email")).trim());
-    if (!email.success) throw new UserError("Enter a valid email address.");
-    if (!(await allowRequest("reset", await visitorKey(), 5, 3600))) throw new UserError("Too many attempts. Please try again later.");
-    const { error } = await (await createClient()).auth.resetPasswordForEmail(email.data, { redirectTo: `${SITE_URL}/auth/callback` });
-    if (error) console.error("[reset]", error.message);
-    return { ok: true, message: "If that address has an account, a reset link is on its way." };
-  });
 }
 
 /** Completes an invitation. Runs on a button press so link previews in chat apps cannot use up the link. */
 export async function confirmInvite(_: unknown, form: FormData) {
   return asVisitor(async () => {
-    const token = z.string().min(10).max(200).safeParse(form.get("token"));
-    const { error } = token.success ? await (await createClient()).auth.verifyOtp({ type: "recovery", token_hash: token.data }) : { error: true };
-    if (error) throw new UserError("This link has expired or was already used. Ask for a new one.");
+    const token = z.string().min(40).max(60).safeParse(form.get("token"));
+    if (!(await allowRequest("link", await visitorKey(), 20, 600))) throw new UserError("Too many attempts. Wait ten minutes and try again.");
+    if (!token.success || !(await openPasswordLink(token.data))) throw new UserError("This link has expired or was already used. Ask for a new one.");
     redirect("/reset-password");
   });
 }
 
+/** After a private link, a new password is enough. Otherwise the current one is needed too. */
 export async function setPassword(_: unknown, form: FormData) {
   return asVisitor(async () => {
     const password = String(form.get("password") ?? "");
     if (password.length < 10 || password.length > 72) throw new UserError("Use between 10 and 72 characters.");
     if (password !== form.get("confirm")) throw new UserError("The two passwords do not match.");
-    const supabase = await createClient();
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) throw new UserError("Your link has expired. Request a new one.");
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) throw new UserError(error.code === "same_password" ? "Choose a password you have not used before." : "That password could not be saved. Try a stronger one.");
+    const person = await readSession();
+    if (!person) throw new UserError("You are signed out. Sign in again, or ask OceanX for a new link.");
+    if (!person.can_set_password) {
+      if (!(await allowRequest("password", person.id, 10, 600))) throw new UserError("Too many attempts. Wait ten minutes and try again.");
+      const current = check(await createServiceClient().rpc("login_password", { p_user: person.id })) as string | null;
+      if (!(await checkPassword(String(form.get("current") ?? "").slice(0, 200), current))) throw new UserError("Your current password is not correct.");
+    }
+    await savePassword(person.id, await hashPassword(password));
     redirect("/admin/dashboard");
   });
 }

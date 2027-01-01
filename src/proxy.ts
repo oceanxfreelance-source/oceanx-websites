@@ -1,13 +1,13 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isSupabaseConfigured, ownerUrl, ROOT_DOMAIN, SITE_URL, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
+import { isDatabaseConfigured, ownerUrl, ROOT_DOMAIN, SITE_URL } from "@/lib/env";
 import { classifyHost, encodeTenant } from "@/lib/host";
+import { SESSION_COOKIE } from "@/lib/session-cookie";
 
 const TENANT_API = new Set(["/api/site/enquiry", "/api/site/track"]);
 const INTERNAL = /^\/(sites|site-files)(\/|$)/;
 const PROTECTED = /^\/(admin|dashboard|preview)(\/|$)/;
 
-export async function proxy(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const target = classifyHost(request.headers.get("host"), ROOT_DOMAIN);
   const { pathname } = request.nextUrl;
 
@@ -28,28 +28,16 @@ export async function proxy(request: NextRequest) {
 
   if (INTERNAL.test(pathname)) return new NextResponse("Not found", { status: 404 });
   if (!PROTECTED.test(pathname)) return NextResponse.next();
-  if (!isSupabaseConfigured) return NextResponse.redirect(new URL("/login", request.url));
+  if (!isDatabaseConfigured) return NextResponse.redirect(new URL("/login", request.url));
 
-  // Keep the session fresh. Real authorization happens in every layout, page and server action.
-  let response = NextResponse.next({ request });
-  const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll: (items) => {
-        items.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
-        items.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-      },
-    },
-  });
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) {
+  // Quick redirect for people who are signed out. Real authorization happens in every layout, page and server action.
+  if (!request.cookies.has(SESSION_COOKIE)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = `?next=${encodeURIComponent(pathname)}`;
     return NextResponse.redirect(url);
   }
-  return response;
+  return NextResponse.next();
 }
 
 export const config = { matcher: ["/((?!_next/static|_next/image).*)"] };

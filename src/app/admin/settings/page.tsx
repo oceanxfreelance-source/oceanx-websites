@@ -19,12 +19,12 @@ const planFields: FormField[] = [
 
 export default async function Settings({ searchParams }: { searchParams: SearchParams }) {
   const query = await searchParams;
-  const { supabase, profile } = await requireAdmin();
+  const { db, profile } = await requireAdmin();
   const tab = TABS.find(([k]) => k === query.tab)?.[0] ?? "business";
-  const [settings, plans, admins] = await Promise.all([supabase.from("platform_settings").select("key, value"), supabase.from("subscription_plans").select("*").order("position"), supabase.from("profiles").select("id, full_name, email").eq("role", "super_admin").eq("is_active", true).order("email")]);
+  const [settings, plans, admins] = await Promise.all([db.from("platform_settings").select("key, value"), db.from("subscription_plans").select("*").order("position"), db.from("profiles").select("id, full_name, email").eq("role", "super_admin").eq("is_active", true).order("email")]);
   const value = (key: string) => (check(settings).find((s) => s.key === key)?.value ?? {}) as Record<string, unknown>;
   const connections: [string, boolean, string][] = [
-    ["Database", true, "Connected."], ["Private server key", Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY), "SUPABASE_SERVICE_ROLE_KEY. Needed for enquiry forms and adding administrators."],
+    ["Database", true, "Connected."], ["Photo and video storage", Boolean(process.env.STORAGE_ACCESS_KEY_ID), "STORAGE_ACCESS_KEY_ID and STORAGE_SECRET_ACCESS_KEY. Needed for uploads."],
     ["Domain verification", isDomainApiConfigured(), "VERCEL_API_TOKEN and VERCEL_API_PROJECT_ID. Needed to connect customer domains."], ["Daily billing check", Boolean(process.env.CRON_SECRET), "CRON_SECRET. Needed to flag overdue subscriptions every night."], ["OceanX subdomains", WILDCARD_ENABLED, `NEXT_PUBLIC_WILDCARD_SUBDOMAINS. Turn on once *.${ROOT_DOMAIN} points here.`],
     ["Email", false, "Not built yet. Reminders and updates are stored but not emailed."],
   ];

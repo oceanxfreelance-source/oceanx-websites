@@ -358,7 +358,7 @@ begin
   if v_c is null or v_s.id is null then raise exception 'Subscription not found.' using errcode = '42501'; end if;
   if v_s.status in ('cancelled', 'expired') then raise exception 'This subscription has ended. Please contact OceanX.'; end if;
   if p_receipt_path is null or split_part(p_receipt_path, '/', 1) <> v_c::text
-     or not exists (select 1 from storage.objects o where o.bucket_id = 'payment-receipts' and o.name = p_receipt_path) then
+     or not exists (select 1 from storage.objects o where o.uploaded_at is not null and o.bucket_id = 'payment-receipts' and o.name = p_receipt_path) then
     raise exception 'Upload your payment slip first.'; end if;
   if p_payment_date > public.business_today() then raise exception 'The payment date cannot be in the future.'; end if;
   if (select count(*) from public.payments where customer_id = v_c and status = 'pending') >= 5 then raise exception 'You already have payments waiting for review.'; end if;
@@ -501,7 +501,7 @@ create function public.check_attachment(p_customer uuid, p_path text) returns te
 begin
   if coalesce(p_path, '') = '' then return null; end if;
   if (p_customer is not null and split_part(p_path, '/', 1) <> p_customer::text)
-     or not exists (select 1 from storage.objects o where o.bucket_id = 'support-attachments' and o.name = p_path) then
+     or not exists (select 1 from storage.objects o where o.uploaded_at is not null and o.bucket_id = 'support-attachments' and o.name = p_path) then
     raise exception 'The attachment could not be found.'; end if;
   return p_path;
 end $$;
@@ -689,10 +689,10 @@ begin
 end $$;
 
 -- Function privileges: nothing is callable unless listed here. ------------------
-revoke all on all functions in schema public from public, anon, authenticated;
+revoke all on all functions in schema public from public, anonymous, authenticated;
 grant execute on all functions in schema public to service_role;
-grant execute on function public.get_public_site(text, text) to anon, authenticated;
-grant execute on function public.is_admin(), public.my_customer_id(), public.owns_website(uuid), public.can_edit_content(uuid, text), public.can_access_object(text, text),
+grant execute on function public.get_public_site(text, text) to anonymous, authenticated;
+grant execute on function public.is_admin(), public.my_customer_id(), public.owns_website(uuid), public.can_edit_content(uuid, text), public.can_access_object(text, text), public.request_upload(text, text, text, bigint), public.object_uploaded(text, text),
   public.admin_log(text, uuid, text, text, uuid, uuid, boolean, text), public.save_template_version(uuid, jsonb, jsonb, text), public.duplicate_template(uuid, text, text),
   public.create_website(uuid, text, text, uuid), public.apply_template(uuid, uuid), public.publish_checklist(uuid), public.set_website_status(uuid, public.website_status),
   public.publish_website(uuid), public.suspend_website(uuid, text), public.restore_website(uuid), public.publish_website_content(uuid), public.discard_website_drafts(uuid),
@@ -703,4 +703,4 @@ grant execute on function public.is_admin(), public.my_customer_id(), public.own
   public.update_change_request(uuid, public.request_status, text), public.reply_change_request(uuid, text), public.create_ticket(text, text, text, text),
   public.reply_ticket(uuid, text, text), public.update_ticket(uuid, public.ticket_status, public.priority_level), public.mark_notifications_read(), public.admin_metrics()
   to authenticated;
-alter default privileges in schema public revoke execute on functions from public, anon, authenticated;
+alter default privileges in schema public revoke execute on functions from public, anonymous, authenticated;

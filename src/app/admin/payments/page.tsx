@@ -10,9 +10,9 @@ import { check } from "@/server/result";
 export const metadata: Metadata = { title: "Payments" };
 const METHODS = ["bank_transfer", "cash", "card", "other"];
 export default async function Payments({ searchParams }: { searchParams: SearchParams }) {
-  const { supabase } = await requireAdmin();
+  const { db } = await requireAdmin();
   const list = await readList(searchParams, { sorts: ["created_at", "payment_date", "amount"], filters: { status: statusOptions.payment, method: METHODS } });
-  let query = supabase.from("payments").select("*, customers(business_name)", { count: "exact" }).order(list.sort, { ascending: list.dir === "asc" }).range(list.from, list.to);
+  let query = db.from("payments").select("*, customers(business_name)", { count: "exact" }).order(list.sort, { ascending: list.dir === "asc" }).range(list.from, list.to);
   if (list.q) query = /^\d{1,15}$/.test(list.q) ? query.or(`number.eq.${list.q},reference.ilike.%${list.q}%`) : query.or(search(list.q, ["reference"]));
   if (list.filters.status) query = query.eq("status", list.filters.status as "pending");
   if (list.filters.method) query = query.eq("method", list.filters.method);

@@ -10,12 +10,13 @@
     "catalogue": "tsx scripts/build-catalogue.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "migrate": "node --env-file=.env.local --import tsx scripts/migrate.ts",
     "first-admin": "node --env-file=.env.local --import tsx scripts/create-first-admin.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.1.2",
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.121.0",
+    "@supabase/postgrest-js": "^2.121.0",
+    "aws4fetch": "^1.0.20",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.98.0",
@@ -30,13 +31,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
-    "supabase": "^3.8.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.18",
     "typescript": "^5",

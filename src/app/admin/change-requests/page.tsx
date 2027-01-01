@@ -9,9 +9,9 @@ import { check } from "@/server/result";
 
 export const metadata: Metadata = { title: "Change requests" };
 export default async function ChangeRequests({ searchParams }: { searchParams: SearchParams }) {
-  const { supabase } = await requireAdmin();
+  const { db } = await requireAdmin();
   const list = await readList(searchParams, { sorts: ["created_at", "updated_at"], filters: { status: statusOptions.request } });
-  let query = supabase.from("change_requests").select("*, customers(business_name), websites(name)", { count: "exact" }).order(list.sort, { ascending: list.dir === "asc" }).range(list.from, list.to);
+  let query = db.from("change_requests").select("*, customers(business_name), websites(name)", { count: "exact" }).order(list.sort, { ascending: list.dir === "asc" }).range(list.from, list.to);
   if (list.q) query = query.or(search(list.q, ["title", "description"]));
   if (list.filters.status) query = query.eq("status", list.filters.status as "submitted");
   const result = await query;

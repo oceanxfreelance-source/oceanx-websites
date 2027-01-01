@@ -1,23 +1,34 @@
-/** One-time setup: creates the first administrator. Refuses to run once one exists; after that, use Settings. */
-import { createClient } from "@supabase/supabase-js";
-
-const email = process.argv[2]?.trim().toLowerCase();
-const { NEXT_PUBLIC_SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: key } = process.env;
-if (!email?.includes("@")) throw new Error("Usage: npm run first-admin -- you@example.com");
-if (!url || !key) throw new Error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local first.");
-const site = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
-const db = createClient(url, key, { auth: { persistSession: false } });
+/** Creates the first administrator, or gives an existing one a new password link. Other administrators are added in Settings. */
+import { createHash, randomBytes } from "node:crypto";
+import { Pool } from "@neondatabase/serverless";
 
 async function main() {
-  const { data: admins, error } = await db.from("profiles").select("id").eq("role", "super_admin").eq("is_active", true).limit(1);
-  if (error) throw new Error(error.message);
-  if (admins.length) throw new Error("An administrator already exists. Ask them to add you in Settings.");
-  const { data: created, error: failed } = await db.auth.admin.createUser({ email, email_confirm: true });
-  if (failed) throw new Error(failed.message);
-  const { error: role } = await db.from("profiles").update({ role: "super_admin" }).eq("id", created.user.id);
-  if (role) throw new Error(role.message);
-  const { data: link, error: noLink } = await db.auth.admin.generateLink({ type: "recovery", email: email! });
-  if (noLink) throw new Error(noLink.message);
-  console.log(`Administrator created. Open this link once to choose a password:\n${site}/auth/confirm?token=${link.properties.hashed_token}`);
+  const email = process.argv[2]?.trim().toLowerCase();
+  if (!email?.includes("@")) throw new Error("Usage: npm run first-admin -- you@example.com");
+  if (!process.env.DATABASE_URL) throw new Error("Set DATABASE_URL in .env.local first.");
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
+  const db = await pool.connect();
+  try {
+    await db.query("begin");
+    await db.query("lock table public.profiles in share row exclusive mode");
+    const admins = (await db.query("select id, email from public.profiles where role = 'super_admin' and is_active")).rows;
+    let id = admins.find((a) => a.email === email)?.id;
+    if (!id && admins.length) throw new Error("An administrator already exists. Ask them to add you in Settings.");
+    if (!id) {
+      id = (await db.query("select public.create_login($1) id", [email])).rows[0].id;
+      await db.query("update public.profiles set role = 'super_admin' where id = $1", [id]);
+    }
+    const token = randomBytes(32).toString("base64url");
+    await db.query("select public.create_password_link($1, $2)", [id, createHash("sha256").update(token).digest("hex")]);
+    await db.query("commit");
+    console.log(`Open this link within one hour to choose a password. It works once:\n${site}/auth/confirm?token=${token}`);
+  } catch (error) {
+    await db.query("rollback");
+    throw error;
+  } finally {
+    db.release();
+    await pool.end();
+  }
 }
 main().catch((e) => { console.error(e.message); process.exit(1); });

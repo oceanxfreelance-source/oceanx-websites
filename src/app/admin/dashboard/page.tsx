@@ -11,12 +11,12 @@ import { getMetrics } from "@/server/metrics";
 export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function Dashboard() {
-  const { supabase } = await requireAdmin();
+  const { db } = await requireAdmin();
   const soon = new Date(Date.parse(today()) + 14 * 864e5).toISOString().slice(0, 10);
   const [m, logs, renewals] = await Promise.all([
     getMetrics(),
-    supabase.from("activity_logs").select("id, summary, message, actor_label, created_at").order("created_at", { ascending: false }).limit(6),
-    supabase.from("subscriptions").select("id, renewal_date, customers(business_name)").in("status", ["active", "past_due"]).lte("renewal_date", soon).order("renewal_date").limit(6),
+    db.from("activity_logs").select("id, summary, message, actor_label, created_at").order("created_at", { ascending: false }).limit(6),
+    db.from("subscriptions").select("id, renewal_date, customers(business_name)").in("status", ["active", "past_due"]).lte("renewal_date", soon).order("renewal_date").limit(6),
   ]);
   const todo: [number, string, string, string][] = [
     [m.payments_pending, "payment to verify", "payments to verify", "/admin/payments?status=pending"], [m.overdue, "overdue subscription", "overdue subscriptions", "/admin/subscriptions?status=past_due"],

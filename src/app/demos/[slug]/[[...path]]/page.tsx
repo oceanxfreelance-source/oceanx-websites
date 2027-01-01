@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DemoBar } from "@/components/site/DemoBar";
 import { findPage, SiteRenderer } from "@/components/site/SiteRenderer";
-import { isSupabaseConfigured } from "@/lib/env";
+import { isDatabaseConfigured } from "@/lib/env";
 import { siteMetadata } from "@/lib/site/metadata";
 import { bundledDemo } from "@/lib/templates";
 import { loadSite } from "@/server/sites";
@@ -11,8 +11,8 @@ type Props = { params: Promise<{ slug: string; path?: string[] }> };
 
 async function load({ params }: Props) {
   const { slug, path } = await params;
-  let bundle = isSupabaseConfigured ? null : bundledDemo(slug);
-  if (isSupabaseConfigured) {
+  let bundle = isDatabaseConfigured ? null : bundledDemo(slug);
+  if (isDatabaseConfigured) {
     const result = await loadSite({ slug });
     // Customer websites are never served from this route, even when they are published.
     if (result.state === "ok" && result.bundle.site.is_demo) bundle = result.bundle;

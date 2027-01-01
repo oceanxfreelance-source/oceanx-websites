@@ -1,7 +1,8 @@
 /** Public configuration. Safe to import anywhere. */
-export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
-export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+/** Where uploaded photos and videos are served from. */
+export const STORAGE_URL = (process.env.NEXT_PUBLIC_STORAGE_URL ?? "").replace(/\/+$/, "");
+/** Only meaningful on the server; the browser never talks to the database. */
+export const isDatabaseConfigured = Boolean(process.env.NEON_DATA_API_URL && process.env.NEON_JWT_PRIVATE_KEY);
 
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||

@@ -5,7 +5,7 @@ import { templateConfigSchema } from "../src/lib/site/types";
 import { TEMPLATES } from "../src/lib/templates";
 
 const file = process.argv[2];
-if (!file) throw new Error("Usage: npm run catalogue -- supabase/migrations/<timestamp>_<name>.sql [template-slug…]");
+if (!file) throw new Error("Usage: npm run catalogue -- db/migrations/<number>_<name>.sql [template-slug…]");
 const only = process.argv.slice(3);
 const q = (v: string) => `'${v.replaceAll("'", "''")}'`;
 

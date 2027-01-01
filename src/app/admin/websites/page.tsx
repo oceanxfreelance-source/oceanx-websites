@@ -10,13 +10,13 @@ import { check } from "@/server/result";
 
 export const metadata: Metadata = { title: "Websites" };
 export default async function Websites({ searchParams }: { searchParams: SearchParams }) {
-  const { supabase } = await requireAdmin();
+  const { db } = await requireAdmin();
   const list = await readList(searchParams, { sorts: ["created_at", "name"], filters: { status: statusOptions.website, type: ["customer", "demo"] } });
-  let query = supabase.from("websites").select("id, name, slug, status, is_demo, created_at, customers(id, business_name), templates(name), domains(hostname, is_primary, status)", { count: "exact" }).order(list.sort, { ascending: list.dir === "asc" }).range(list.from, list.to);
+  let query = db.from("websites").select("id, name, slug, status, is_demo, created_at, customers(id, business_name), templates(name), domains(hostname, is_primary, status)", { count: "exact" }).order(list.sort, { ascending: list.dir === "asc" }).range(list.from, list.to);
   if (list.q) query = query.or(search(list.q, ["name", "slug"]));
   if (list.filters.status) query = query.eq("status", list.filters.status as "draft");
   if (list.filters.type) query = query.eq("is_demo", list.filters.type === "demo");
-  const [result, customers, templates] = await Promise.all([query, supabase.from("customers").select("id, business_name").eq("status", "active").order("business_name").limit(1000), supabase.from("templates").select("id, name").eq("status", "active").order("position")]);
+  const [result, customers, templates] = await Promise.all([query, db.from("customers").select("id, business_name").eq("status", "active").order("business_name").limit(1000), db.from("templates").select("id, name").eq("status", "active").order("position")]);
   const options = check(customers).map((c) => ({ value: c.id, label: c.business_name }));
   return (
     <>

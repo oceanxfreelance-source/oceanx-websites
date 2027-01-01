@@ -1,7 +1,7 @@
 import { ActionButton } from "@/components/app/action-button";
 import { Empty, Status } from "@/components/app/ui";
 import { fmtDateTime } from "@/lib/list";
-import type { Json } from "@/lib/supabase/types";
+import type { Json } from "@/lib/db/types";
 import { makePrimaryDomain, removeDomain, verifyDomain } from "@/server/actions/websites";
 
 export type DomainRow = { id: string; hostname: string; is_primary: boolean; status: string; ssl_status: string; dns_records: Json; last_error: string | null; last_checked_at: string | null };

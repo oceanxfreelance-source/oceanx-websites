@@ -12,27 +12,30 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { type Collection, type ContentData, type Field, safeUrl, videoSource } from "@/lib/site/collections";
-import { createClient } from "@/lib/supabase/browser";
 import { cn } from "@/lib/utils";
-import { confirmSamples, moveContent, registerMedia, removeContent, saveContent, toggleCustomerEditing, undoRemoveContent } from "@/server/actions/websites";
+import { confirmSamples, moveContent, prepareUpload, registerMedia, removeContent, saveContent, toggleCustomerEditing, undoRemoveContent } from "@/server/actions/websites";
 
 export type Media = { id: string; url: string; filename: string };
 export type Row = { id: string; data: ContentData; isDraft: boolean; isNew: boolean; removing: boolean; isSample: boolean };
 const VIDEO_TYPES = "video/mp4,video/webm,video/quicktime";
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
-/** Uploads straight to storage, where file type, size and ownership are enforced. */
-export async function uploadPhoto(website: string, file: File, bucket: "customer-logos" | "website-images" | "website-galleries"): Promise<string> {
-  const ext = TYPES[file.type];
-  const limit = bucket === "customer-logos" ? 2 : 8;
-  if (!ext) throw new Error("Use a JPG, PNG or WebP photo.");
-  if (file.size > limit * 1024 * 1024) throw new Error(`Choose a file smaller than ${limit} MB.`);
-  const path = `${website}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await createClient().storage.from(bucket).upload(path, file, { contentType: file.type, cacheControl: "31536000" });
-  if (error) throw new Error("The photo could not be uploaded. Please try again.");
-  const saved = await registerMedia(website, { bucket, path, filename: file.name });
+/** The server approves the file first; it then goes straight to storage, which accepts only that exact type and size. */
+async function send(website: string, bucket: string, file: File, type: string): Promise<string> {
+  const ticket = await prepareUpload(website, { bucket, type, size: file.size });
+  if (!ticket.ok) throw new Error(ticket.error);
+  const response = await fetch(ticket.url, { method: "PUT", headers: ticket.headers, body: file.slice(0, file.size, type) }).catch(() => null);
+  if (!response?.ok) throw new Error("The upload was interrupted. Check your connection and try again.");
+  const saved = await registerMedia(website, { bucket, path: ticket.path, filename: file.name.slice(-200) });
   if (!saved.ok) throw new Error(saved.error);
   return saved.link!;
+}
+
+export async function uploadPhoto(website: string, file: File, bucket: "customer-logos" | "website-images" | "website-galleries"): Promise<string> {
+  const limit = bucket === "customer-logos" ? 2 : 8;
+  if (!TYPES[file.type]) throw new Error("Use a JPG, PNG or WebP photo.");
+  if (file.size > limit * 1024 * 1024) throw new Error(`Choose a file smaller than ${limit} MB.`);
+  return send(website, bucket, file, file.type);
 }
 
 /** iPhones record HEVC by default, which many browsers cannot play. The codec name sits near the start or end of the file. */
@@ -47,13 +50,7 @@ export async function uploadVideo(website: string, file: File, limitMb: number):
   if (!ext) throw new Error("Use an MP4 or WebM video.");
   if (file.size > limitMb * 1024 * 1024) throw new Error(`Choose a video smaller than ${limitMb} MB${limitMb >= 50 ? ", or put it on YouTube and paste the link" : ""}.`);
   if (await isHevc(file)) throw new Error("This iPhone video format does not play on every phone. In Settings, Camera, Formats choose Most Compatible and record again, or put the video on YouTube and paste the link.");
-  const type = `video/${ext}`;
-  const path = `${website}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await createClient().storage.from("website-videos").upload(path, new File([file], `video.${ext}`, { type }), { contentType: type, cacheControl: "31536000" });
-  if (error) throw new Error(/row-level security/i.test(error.message) ? "You can keep up to 10 videos. Delete one you no longer use first." : "The video could not be uploaded. Please try again.");
-  const saved = await registerMedia(website, { bucket: "website-videos", path, filename: file.name });
-  if (!saved.ok) throw new Error(saved.error);
-  return saved.link!;
+  return send(website, "website-videos", file, `video/${ext}`);
 }
 
 /** next/image only serves hosts we trust, so previews of other links fall back to a plain image. */

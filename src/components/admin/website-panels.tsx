@@ -4,12 +4,12 @@ import { ActionButton } from "@/components/app/action-button";
 import { Empty, Panel } from "@/components/app/ui";
 import { COLLECTION_MAP, COLLECTIONS, type ContentData } from "@/lib/site/collections";
 import type { SectionSettings } from "@/lib/site/types";
-import type { createClient } from "@/lib/supabase/server";
+import type { Db } from "@/lib/db/server";
 import * as act from "@/server/actions/websites";
 import { check } from "@/server/result";
 
 /** Website panels shared by the administration and the owner's dashboard. `owner` hides what only OceanX may change. */
-type Props = { site: { id: string; is_demo: boolean; editable_fields: string[] }; db: Awaited<ReturnType<typeof createClient>>; owner?: boolean };
+type Props = { site: { id: string; is_demo: boolean; editable_fields: string[] }; db: Db; owner?: boolean };
 
 export async function Content({ site, db, owner = false }: Props) {
   const [content, sections, media] = await Promise.all([

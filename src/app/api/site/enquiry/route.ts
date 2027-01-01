@@ -1,5 +1,5 @@
 import { pickDetails, siteEnquirySchema } from "@/lib/site/forms";
-import { createServiceClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/db/server";
 import { allowRequest, visitorKey } from "@/server/rate-limit";
 import { websiteFromRequest } from "@/server/site-request";
 

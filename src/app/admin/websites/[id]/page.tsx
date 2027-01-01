@@ -25,7 +25,7 @@ import { isDomainApiConfigured } from "@/server/vercel";
 
 export const metadata: Metadata = { title: "Website" };
 const TABS: [string, string][] = [["overview", "Overview"], ["content", "Content"], ["pages", "Pages"], ["design", "Design"], ["photos", "Photos and videos"], ["domain", "Domain"], ["preview", "Preview"]];
-type Db = Awaited<ReturnType<typeof requireAdmin>>["supabase"];
+type Db = Awaited<ReturnType<typeof requireAdmin>>["db"];
 
 async function load(db: Db, id: string) {
   const { data } = await db.from("websites").select("*, customers(id, business_name, full_name, whatsapp, phone, status, profile_id), templates(id, name), template_versions(version, config), domains(*)").eq("id", id).maybeSingle();
@@ -35,11 +35,11 @@ type Site = NonNullable<Awaited<ReturnType<typeof load>>>;
 
 export default async function Website({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: SearchParams }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  const { supabase } = await requireAdmin();
-  const site = /^[0-9a-f-]{36}$/.test(id) ? await load(supabase, id) : null;
+  const { db } = await requireAdmin();
+  const site = /^[0-9a-f-]{36}$/.test(id) ? await load(db, id) : null;
   if (!site) notFound();
   const tab = TABS.find(([k]) => k === query.tab)?.[0] ?? "overview";
-  const { count } = await supabase.from("website_content").select("id", { count: "exact", head: true }).eq("website_id", id).or("draft.not.is.null,draft_position.not.is.null,draft_deleted.is.true");
+  const { count } = await db.from("website_content").select("id", { count: "exact", head: true }).eq("website_id", id).or("draft.not.is.null,draft_position.not.is.null,draft_deleted.is.true");
   const main = site.domains.find((d) => d.is_primary && d.status === "active") ?? site.domains.find((d) => d.status === "active");
   const url = site.status === "published" ? websiteUrl(site, main?.hostname) : null;
   const Body = { overview: Overview, content: Content, pages: Pages, design: Design, photos: Photos, domain: Domain, preview: Preview }[tab]!;
@@ -51,7 +51,7 @@ export default async function Website({ params, searchParams }: { params: Promis
       </PageHeader>
       {Boolean(count) && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-accent px-5 py-3.5 text-sm"><p><strong>{count} unpublished content {count === 1 ? "change" : "changes"}.</strong> Visitors still see the previous version.</p><div className="flex gap-2"><ActionButton size="sm" variant="ghost" action={act.discardContent.bind(null, id)} confirm={{ title: "Discard all unpublished changes?", description: "This cannot be undone. Published content stays as it is.", label: "Discard changes" }}>Discard</ActionButton><ActionButton size="sm" action={act.publishContent.bind(null, id)}>Publish changes</ActionButton></div></div>}
       <Tabs base={`/admin/websites/${id}`} current={tab} tabs={TABS} />
-      <Body site={site} db={supabase} />
+      <Body site={site} db={db} />
     </>
   );
 }

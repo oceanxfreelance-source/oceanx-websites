@@ -8,9 +8,9 @@ import { check } from "@/server/result";
 
 export const metadata: Metadata = { title: "Enquiries" };
 export default async function Enquiries({ searchParams }: { searchParams: SearchParams }) {
-  const { supabase } = await requireAdmin();
+  const { db } = await requireAdmin();
   const list = await readList(searchParams, { sorts: ["created_at", "name"], filters: { status: statusOptions.enquiry, source: ["oceanx", "customer_websites"] } });
-  let query = supabase.from("enquiries").select("*, templates(name), websites(name)", { count: "exact" }).order(list.sort, { ascending: list.dir === "asc" }).range(list.from, list.to);
+  let query = db.from("enquiries").select("*, templates(name), websites(name)", { count: "exact" }).order(list.sort, { ascending: list.dir === "asc" }).range(list.from, list.to);
   query = list.filters.source === "customer_websites" ? query.not("website_id", "is", null) : query.is("website_id", null);
   if (list.q) query = query.or(search(list.q, ["name", "business_name", "email", "phone", "message"]));
   if (list.filters.status) query = query.eq("status", list.filters.status as "new");

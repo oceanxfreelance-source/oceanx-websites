@@ -13,12 +13,12 @@ import { check } from "@/server/result";
 export const metadata: Metadata = { title: "Subscription" };
 export default async function Subscription({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase } = await requireAdmin();
-  const { data: s } = /^[0-9a-f-]{36}$/.test(id) ? await supabase.from("subscriptions").select("*, customers(id, business_name), websites(id, name), subscription_plans(name)").eq("id", id).maybeSingle() : { data: null };
+  const { db } = await requireAdmin();
+  const { data: s } = /^[0-9a-f-]{36}$/.test(id) ? await db.from("subscriptions").select("*, customers(id, business_name), websites(id, name), subscription_plans(name)").eq("id", id).maybeSingle() : { data: null };
   if (!s) notFound();
   const [plans, payments, logs, due] = await Promise.all([
-    supabase.from("subscription_plans").select("id, name").order("position"), supabase.from("payments").select("id, number, amount, currency, status, payment_date, covers_to").eq("subscription_id", id).order("created_at", { ascending: false }),
-    supabase.from("activity_logs").select("id, summary, message, actor_label, created_at").eq("entity_type", "subscription").eq("entity_id", id).order("created_at", { ascending: false }).limit(20), supabase.rpc("amount_due", { p_subscription: id }),
+    db.from("subscription_plans").select("id, name").order("position"), db.from("payments").select("id, number, amount, currency, status, payment_date, covers_to").eq("subscription_id", id).order("created_at", { ascending: false }),
+    db.from("activity_logs").select("id, summary, message, actor_label, created_at").eq("entity_type", "subscription").eq("entity_id", id).order("created_at", { ascending: false }).limit(20), db.rpc("amount_due", { p_subscription: id }),
   ]);
   const ended = ["cancelled", "expired"].includes(s.status);
   const running = ["active", "past_due"].includes(s.status);

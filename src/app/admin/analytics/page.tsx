@@ -10,9 +10,9 @@ import { check } from "@/server/result";
 
 export const metadata: Metadata = { title: "Analytics" };
 export default async function Analytics() {
-  const { supabase } = await requireAdmin();
+  const { db } = await requireAdmin();
   const since = new Date(Date.parse(today()) - 29 * 864e5).toISOString().slice(0, 10);
-  const [m, stats] = await Promise.all([getMetrics(), supabase.from("website_stats").select("count, websites!inner(name, is_demo)").eq("event", "visit").eq("websites.is_demo", false).gte("day", since).limit(1000)]);
+  const [m, stats] = await Promise.all([getMetrics(), db.from("website_stats").select("count, websites!inner(name, is_demo)").eq("event", "visit").eq("websites.is_demo", false).gte("day", since).limit(1000)]);
   const visits = new Map<string, number>();
   for (const s of check(stats)) visits.set(s.websites.name, (visits.get(s.websites.name) ?? 0) + s.count);
   const series = (key: "revenue" | "customers" | "new_subscriptions" | "cancelled_subscriptions") => m.monthly.map((x) => ({ month: x.month, value: Number(x[key]) }));

@@ -11,9 +11,9 @@ import { check } from "@/server/result";
 
 export const metadata: Metadata = { title: "Customers" };
 export default async function Customers({ searchParams }: { searchParams: SearchParams }) {
-  const { supabase } = await requireAdmin();
+  const { db } = await requireAdmin();
   const list = await readList(searchParams, { sorts: ["created_at", "business_name"], filters: { status: ["active", "suspended"], industry: Object.keys(INDUSTRIES) } });
-  let query = supabase.from("customers").select("*, websites(count)", { count: "exact" }).order(list.sort, { ascending: list.dir === "asc" }).range(list.from, list.to);
+  let query = db.from("customers").select("*, websites(count)", { count: "exact" }).order(list.sort, { ascending: list.dir === "asc" }).range(list.from, list.to);
   if (list.q) query = query.or(search(list.q, ["business_name", "full_name", "email", "phone"]));
   if (list.filters.status) query = query.eq("status", list.filters.status as "active");
   if (list.filters.industry) query = query.eq("industry", list.filters.industry);

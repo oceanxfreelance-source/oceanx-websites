@@ -189,7 +189,7 @@ create trigger website_content_limit before insert on public.website_content
 create table public.website_media (
   id uuid primary key default gen_random_uuid(),
   website_id uuid not null references public.websites (id) on delete cascade,
-  bucket text not null check (bucket in ('customer-logos', 'website-images', 'website-galleries')),
+  bucket text not null check (bucket in ('customer-logos', 'website-images', 'website-galleries', 'website-videos')),
   path text not null,
   url text not null,
   filename text not null,
@@ -451,11 +451,11 @@ begin
   end loop;
 end $$;
 
--- New auth users always start as customers; the role is never read from user metadata.
+-- New logins always start as customers. Only set_admin_role() can change that.
 create function public.handle_new_user() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   insert into public.profiles (id, email, full_name)
-  values (new.id, coalesce(new.email, ''), coalesce(left(new.raw_user_meta_data ->> 'full_name', 160), ''));
+  values (new.id, new.email, new.full_name);
   return new;
 end $$;
 create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();

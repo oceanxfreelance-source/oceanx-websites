@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL) : null;
-const isLocalSupabase = supabaseUrl ? ["127.0.0.1", "localhost"].includes(supabaseUrl.hostname) : false;
+const storageUrl = process.env.NEXT_PUBLIC_STORAGE_URL ? new URL(process.env.NEXT_PUBLIC_STORAGE_URL) : null;
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -13,16 +12,8 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
-      ...(supabaseUrl
-        ? [{
-            protocol: supabaseUrl.protocol.replace(":", "") as "http" | "https",
-            hostname: supabaseUrl.hostname,
-            port: supabaseUrl.port,
-            pathname: "/storage/v1/object/public/**",
-          }]
-        : []),
+      ...(storageUrl ? [{ protocol: "https" as const, hostname: storageUrl.hostname, pathname: "/**" }] : []),
     ],
-    dangerouslyAllowLocalIP: isLocalSupabase,
   },
   async headers() {
     return [

@@ -11,7 +11,7 @@ export default async function Preview({ params }: { params: Promise<{ website: s
   const viewer = await getViewer();
   if (!viewer) redirect("/login");
   if (!viewer.profile.is_active) notFound();
-  const bundle = /^[0-9a-f-]{36}$/.test(website) ? await loadPreview(viewer.supabase, website) : null;
+  const bundle = /^[0-9a-f-]{36}$/.test(website) ? await loadPreview(viewer.db, website) : null;
   const page = bundle && findPage(bundle, path);
   if (!bundle || !page) notFound();
   return <SiteRenderer bundle={bundle} page={page} basePath={`/preview/${website}`} mode="preview" contactUrl="/contact" />;

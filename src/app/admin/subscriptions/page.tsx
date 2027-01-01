@@ -10,12 +10,12 @@ import { check } from "@/server/result";
 
 export const metadata: Metadata = { title: "Subscriptions" };
 export default async function Subscriptions({ searchParams }: { searchParams: SearchParams }) {
-  const { supabase } = await requireAdmin();
+  const { db } = await requireAdmin();
   const list = await readList(searchParams, { sorts: ["created_at", "renewal_date", "price"], filters: { status: statusOptions.subscription, plan: "uuid" } });
-  let query = supabase.from("subscriptions").select("*, customers(id, business_name), websites(name), subscription_plans(name)", { count: "exact" }).order(list.sort, { ascending: list.dir === "asc", nullsFirst: false }).range(list.from, list.to);
+  let query = db.from("subscriptions").select("*, customers(id, business_name), websites(name), subscription_plans(name)", { count: "exact" }).order(list.sort, { ascending: list.dir === "asc", nullsFirst: false }).range(list.from, list.to);
   if (list.filters.status) query = query.eq("status", list.filters.status as "active");
   if (list.filters.plan) query = query.eq("plan_id", list.filters.plan);
-  const [result, plans, sites] = await Promise.all([query, supabase.from("subscription_plans").select("id, name, monthly_price, currency, is_active").order("position"), supabase.from("websites").select("id, name, subscriptions(status)").eq("is_demo", false).neq("status", "archived").order("name").limit(1000)]);
+  const [result, plans, sites] = await Promise.all([query, db.from("subscription_plans").select("id, name, monthly_price, currency, is_active").order("position"), db.from("websites").select("id, name, subscriptions(status)").eq("is_demo", false).neq("status", "archived").order("name").limit(1000)]);
   const free = check(sites).filter((w) => !w.subscriptions.some((s) => !["cancelled", "expired"].includes(s.status)));
   return (
     <>

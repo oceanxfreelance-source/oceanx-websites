@@ -53,7 +53,7 @@ export function asAdmin(fn: (viewer: Viewer) => Promise<ActionResult | void>) {
 export function asCustomer(fn: (viewer: Viewer & { customerId: string }) => Promise<ActionResult | void>) {
   return run(async () => {
     const viewer = await getViewer();
-    const { data: customer } = viewer ? await viewer.supabase.from("customers").select("id").eq("profile_id", viewer.profile.id).maybeSingle() : { data: null };
+    const { data: customer } = viewer ? await viewer.db.from("customers").select("id").eq("profile_id", viewer.profile.id).maybeSingle() : { data: null };
     if (!viewer || !customer) throw new UserError("You do not have permission to do that.");
     return fn({ ...viewer, customerId: customer.id });
   });

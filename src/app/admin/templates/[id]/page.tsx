@@ -14,10 +14,10 @@ import { check } from "@/server/result";
 export const metadata: Metadata = { title: "Template" };
 export default async function Template({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase } = await requireAdmin();
-  const { data: t } = /^[0-9a-f-]{36}$/.test(id) ? await supabase.from("templates").select("*").eq("id", id).maybeSingle() : { data: null };
+  const { db } = await requireAdmin();
+  const { data: t } = /^[0-9a-f-]{36}$/.test(id) ? await db.from("templates").select("*").eq("id", id).maybeSingle() : { data: null };
   if (!t) notFound();
-  const [versions, demos] = await Promise.all([supabase.from("template_versions").select("id, version, changelog, created_at").eq("template_id", id).order("version", { ascending: false }), supabase.from("websites").select("id, name, status").eq("template_id", id).eq("is_demo", true).order("created_at")]);
+  const [versions, demos] = await Promise.all([db.from("template_versions").select("id, version, changelog, created_at").eq("template_id", id).order("version", { ascending: false }), db.from("websites").select("id, name, status").eq("template_id", id).eq("is_demo", true).order("created_at")]);
   return (
     <>
       <PageHeader title={t.name} back={{ href: "/admin/templates", label: "Templates" }} description={<Status value={t.status} />}>

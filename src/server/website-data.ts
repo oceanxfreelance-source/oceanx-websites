@@ -1,11 +1,10 @@
 import "server-only";
 import type { ContentData } from "@/lib/site/collections";
 import { templateConfigSchema, type ContentRow, type SectionSettings, type SiteBundle, type TemplateConfig, type TemplateContent, type Theme } from "@/lib/site/types";
-import type { createClient } from "@/lib/supabase/server";
+import type { Db } from "@/lib/db/server";
 import { refreshSite } from "./sites";
 import { check, UserError } from "./result";
 
-type Db = Awaited<ReturnType<typeof createClient>>;
 type Seo = Record<string, string>;
 
 /** Clears the public cache for every address a website answers on. */

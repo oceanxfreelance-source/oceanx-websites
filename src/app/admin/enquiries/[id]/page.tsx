@@ -14,8 +14,8 @@ import { requireAdmin } from "@/server/auth";
 export const metadata: Metadata = { title: "Enquiry" };
 export default async function Enquiry({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase } = await requireAdmin();
-  const { data: e } = /^[0-9a-f-]{36}$/.test(id) ? await supabase.from("enquiries").select("*, templates(name), websites(name)").eq("id", id).maybeSingle() : { data: null };
+  const { db } = await requireAdmin();
+  const { data: e } = /^[0-9a-f-]{36}$/.test(id) ? await db.from("enquiries").select("*, templates(name), websites(name)").eq("id", id).maybeSingle() : { data: null };
   if (!e) notFound();
   const wa = (e.phone ?? "").replace(/\D/g, "");
   const details = Object.entries((e.details ?? {}) as Record<string, unknown>).filter(([, v]) => v).map(([k, v]): [string, string] => [humanize(k), String(v)]);

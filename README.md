@@ -1,12 +1,12 @@
 # OceanX Websites
 
-Multi-tenant platform for managed business websites. One Next.js app, one Supabase project, many customer websites.
+Multi-tenant platform for managed business websites. One Next.js app, one Neon project, many customer websites.
 
 ## Status
 
 | Area | State |
 | --- | --- |
-| Database schema, row level security, billing and publishing workflows | Done (`supabase/migrations`) |
+| Database schema, row level security, billing and publishing workflows | Done (`db/migrations`) |
 | Website engine, hostname routing, enquiry forms, visit counting | Done |
 | Dive & Excursion template with demo | Done (`/demos/demo-diving`) |
 | OceanX homepage and contact form | Basic version |
@@ -16,21 +16,30 @@ Multi-tenant platform for managed business websites. One Next.js app, one Supaba
 | Owner dashboard (`/dashboard/<website>`): edit text, photos and videos, preview, publish, read messages | Done |
 | Owner requests, tickets and payment slips; sending email | Not built yet |
 
+## Neon
+
+Everything stored lives in the Neon project `oceanx-websites` (Singapore): branch `main` is the live site, branch `dev` is for development and tests.
+
+- **Database**: reached through the Neon Data API. The server signs a five-minute token per request (`src/lib/db/token.ts`) with the role `anonymous`, `authenticated` or `service_role`; row level security decides what each may see. The browser never talks to the database. The public keys are in `public/.well-known` (`jwks.json` live, `jwks-dev.json` development); the Data API fetches them from the deployed site.
+- **Sign-in**: our own small implementation (`src/server/session.ts`, `src/server/password.ts`, `db/migrations/210_sign_in.sql`): scrypt password hashes, hashed session and link tokens, `httpOnly` cookie. Nobody can register; administrators create logins and hand over a one-time link.
+- **Files**: Neon Object Storage. `request_upload` in the database checks ownership, type, size and the number of files, then the server hands out a 15-minute upload address that accepts only that file. Payment slips and attachments are in private buckets and open through five-minute links.
+
+Setting up a branch: enable the Data API (external provider, the JWKS address above, a JWT audience, no default grants, no auth schema), create the buckets listed in `200_security.sql`, create a storage credential, then `npm run migrate` and refresh the Data API schema cache. Refresh it after every migration.
+
 ## Run locally
 
-Requires Node 22 and Docker.
+Requires Node 22 and a Neon branch.
 
 ```bash
 npm install
-npx supabase start     # prints the local URL and keys
-cp .env.example .env.local   # paste them in, NEXT_PUBLIC_SITE_URL=http://localhost:3000
-npx supabase db reset  # applies migrations
-npm run first-admin -- you@example.com   # once; prints a link to choose a password
+cp .env.example .env.local   # values of the dev branch, NEXT_PUBLIC_SITE_URL=http://localhost:3000
+npm run migrate
+npm run first-admin -- you@example.com   # prints a link to choose a password; also renews it for an existing administrator
 npm run dev
 ```
 
 Open `http://localhost:3000`, or the demo on its own address at `http://demo-diving.localhost:3000`.
-Without Supabase keys the demo still renders from code, but enquiries cannot be saved.
+Without database settings the demo still renders from code, but enquiries cannot be saved.
 
 Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
@@ -41,7 +50,7 @@ Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 ## Adding a template
 
 1. Create `src/lib/templates/<name>.ts` (see `dive-excursion.ts`) and add it to `TEMPLATES` in `index.ts`.
-2. Generate its migration: `npm run catalogue -- supabase/migrations/<timestamp>_<name>.sql <template-slug>`.
+2. Generate its migration: `npm run catalogue -- db/migrations/<number>_<name>.sql <template-slug>`.
 
 Websites copy a template when they are created, so later template versions never change existing customers.
 

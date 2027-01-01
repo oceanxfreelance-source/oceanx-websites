@@ -11,8 +11,8 @@ import { check } from "@/server/result";
 
 export const metadata: Metadata = { title: "Templates" };
 export default async function Templates() {
-  const { supabase } = await requireAdmin();
-  const templates = check(await supabase.from("templates").select("*, websites(is_demo), template_versions!templates_current_version_fk(version)").order("status").order("position").order("name"));
+  const { db } = await requireAdmin();
+  const templates = check(await db.from("templates").select("*, websites(is_demo), template_versions!templates_current_version_fk(version)").order("status").order("position").order("name"));
   return (
     <>
       <PageHeader title="Templates" description="Customer websites copy a template when they are created, so later changes here never alter them.">{templates.length > 0 && <FormDialog trigger="New template" title="New template" description="Starts as a copy of an existing one. Create a demo from it, change the design, then save a new version." schema="newTemplate" fields={[{ name: "source", label: "Copy from", type: "select", options: templates.map((t) => ({ value: t.id, label: t.name })) }, { name: "industry", label: "Industry", type: "select", options: industryOptions }, { name: "name", label: "Name" }, { name: "slug", label: "Short name", slugFrom: "name" }, { name: "description", label: "Description", type: "textarea" }]} submitLabel="Create template" action={createTemplate} />}</PageHeader>

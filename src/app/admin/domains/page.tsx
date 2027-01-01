@@ -12,9 +12,9 @@ import { isDomainApiConfigured } from "@/server/vercel";
 
 export const metadata: Metadata = { title: "Domains" };
 export default async function Domains({ searchParams }: { searchParams: SearchParams }) {
-  const { supabase } = await requireAdmin();
+  const { db } = await requireAdmin();
   const list = await readList(searchParams, { sorts: ["created_at", "hostname", "last_checked_at"], filters: { status: statusOptions.domain } });
-  let query = supabase.from("domains").select("*, websites(id, name)", { count: "exact" }).order(list.sort, { ascending: list.dir === "asc" }).range(list.from, list.to);
+  let query = db.from("domains").select("*, websites(id, name)", { count: "exact" }).order(list.sort, { ascending: list.dir === "asc" }).range(list.from, list.to);
   if (list.q) query = query.or(search(list.q, ["hostname"]));
   if (list.filters.status) query = query.eq("status", list.filters.status as "active");
   const result = await query;

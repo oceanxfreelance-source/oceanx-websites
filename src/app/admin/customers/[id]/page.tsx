@@ -17,15 +17,15 @@ export const metadata: Metadata = { title: "Customer" };
 const UUID = /^[0-9a-f-]{36}$/;
 export default async function Customer({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase } = await requireAdmin();
-  const { data: c } = UUID.test(id) ? await supabase.from("customers").select("*").eq("id", id).maybeSingle() : { data: null };
+  const { db } = await requireAdmin();
+  const { data: c } = UUID.test(id) ? await db.from("customers").select("*").eq("id", id).maybeSingle() : { data: null };
   if (!c) notFound();
   const [websites, subscriptions, payments, logs, templates] = await Promise.all([
-    supabase.from("websites").select("id, name, slug, status").eq("customer_id", id).order("created_at"),
-    supabase.from("subscriptions").select("id, status, price, discount, currency, billing_cycle, renewal_date, subscription_plans(name)").eq("customer_id", id).order("created_at", { ascending: false }),
-    supabase.from("payments").select("id, number, amount, currency, status, payment_date").eq("customer_id", id).order("created_at", { ascending: false }).limit(8),
-    supabase.from("activity_logs").select("id, summary, message, actor_label, created_at").eq("customer_id", id).order("created_at", { ascending: false }).limit(15),
-    supabase.from("templates").select("id, name").eq("status", "active").order("position"),
+    db.from("websites").select("id, name, slug, status").eq("customer_id", id).order("created_at"),
+    db.from("subscriptions").select("id, status, price, discount, currency, billing_cycle, renewal_date, subscription_plans(name)").eq("customer_id", id).order("created_at", { ascending: false }),
+    db.from("payments").select("id, number, amount, currency, status, payment_date").eq("customer_id", id).order("created_at", { ascending: false }).limit(8),
+    db.from("activity_logs").select("id, summary, message, actor_label, created_at").eq("customer_id", id).order("created_at", { ascending: false }).limit(15),
+    db.from("templates").select("id, name").eq("status", "active").order("position"),
   ]);
   const active = c.status === "active";
   return (

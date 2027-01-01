@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { runBillingCycle } from "@/server/billing-cycle";
+import { removeUnfinished } from "@/server/storage";
 
 const digest = (v: string) => createHash("sha256").update(v).digest();
 
@@ -9,9 +10,11 @@ export async function GET(request: Request) {
   if (!secret) return Response.json({ error: "CRON_SECRET is not configured" }, { status: 503 });
   if (!timingSafeEqual(digest(request.headers.get("authorization") ?? ""), digest(`Bearer ${secret}`))) return new Response("Unauthorized", { status: 401 });
   try {
-    return Response.json(await runBillingCycle());
+    const billing = await runBillingCycle();
+    const removed_uploads = await removeUnfinished();
+    return Response.json({ ...billing, removed_uploads });
   } catch (error) {
-    console.error("[cron] billing", error);
-    return Response.json({ error: "Billing check failed" }, { status: 500 });
+    console.error("[cron]", error);
+    return Response.json({ error: "Daily check failed" }, { status: 500 });
   }
 }
