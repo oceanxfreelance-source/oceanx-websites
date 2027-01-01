@@ -14,7 +14,8 @@ Multi-tenant platform for managed business websites. One Next.js app, one Neon p
 | Domain connection through the Vercel API | Built and unit tested; needs `VERCEL_API_TOKEN` |
 | Daily billing check (`/api/cron/billing`) | Done; needs `CRON_SECRET` |
 | Owner dashboard (`/dashboard/<website>`): edit text, photos and videos, preview, publish, read messages | Done |
-| Owner requests, tickets and payment slips; sending email | Not built yet |
+| Owner payments page: amount due, bank details, slip upload | Done |
+| Owner change requests and support tickets; sending email | Not built yet |
 
 ## Neon
 
