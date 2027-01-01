@@ -2,16 +2,17 @@ import { z } from "zod";
 import { COLLECTION_KEYS, type ContentData } from "./collections";
 
 /** Design vocabulary that templates are composed from. Values are validated before they are saved. */
-export const FONTS = ["fraunces", "marcellus", "cormorant", "instrument-serif", "newsreader", "young-serif", "bricolage", "syne", "unbounded", "archivo", "barlow-condensed", "epilogue", "outfit", "sora", "figtree", "dm-sans", "karla", "manrope", "libre-franklin", "work-sans"] as const;
-export const HEADERS = ["overlay", "solid", "centered", "contact-bar", "minimal", "pill"] as const;
-export const FOOTERS = ["columns", "statement", "compact"] as const;
-export const HEROES = ["full", "centered", "split", "editorial", "framed", "panorama", "collage", "panel", "poster"] as const;
-export const ABOUTS = ["split", "statement", "columns", "overlap"] as const;
-export const LAYOUTS = ["cards", "overlay", "rows", "ledger", "table", "numbered", "timeline", "bento", "scroller", "people", "faq", "stats", "pricing", "quotes", "schedule", "index"] as const;
-export const GALLERIES = ["grid", "masonry", "strip", "mosaic"] as const;
-export const ENQUIRIES = ["split", "card", "band"] as const;
+export const FONTS = ["fraunces", "marcellus", "cormorant", "instrument-serif", "newsreader", "young-serif", "bricolage", "syne", "unbounded", "archivo", "archivo-expanded", "barlow-condensed", "epilogue", "outfit", "sora", "figtree", "dm-sans", "karla", "manrope", "libre-franklin", "work-sans"] as const;
+export const HEADERS = ["overlay", "solid", "centered", "contact-bar", "minimal", "pill", "float"] as const;
+export const FOOTERS = ["columns", "statement", "compact", "seabed"] as const;
+export const HEROES = ["full", "centered", "split", "editorial", "framed", "panorama", "collage", "panel", "poster", "waterline"] as const;
+export const ABOUTS = ["split", "statement", "columns", "overlap", "immersed"] as const;
+export const PAGE_HEADS = ["plain", "wave"] as const;
+export const LAYOUTS = ["cards", "overlay", "rows", "ledger", "table", "numbered", "timeline", "bento", "scroller", "people", "faq", "stats", "pricing", "quotes", "schedule", "index", "panels", "depth-chart", "lines", "plans"] as const;
+export const GALLERIES = ["grid", "masonry", "strip", "mosaic", "drift"] as const;
+export const ENQUIRIES = ["split", "card", "band", "planner"] as const;
 export const FORM_KINDS = ["general", "reservation", "table", "dive", "dive_trip", "surf", "booking", "quote", "viewing", "appointment", "rental", "consultation", "trial", "shoot"] as const;
-export const TONES = ["default", "surface", "dark", "primary"] as const;
+export const TONES = ["default", "surface", "dark", "primary", "water"] as const;
 export const SECTION_TYPES = ["hero", "page_header", "about", "items", "gallery", "enquiry", "hours", "map", "cta"] as const;
 
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour such as #0b2545");

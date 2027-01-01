@@ -37,7 +37,7 @@
 .site .btn:disabled { opacity: .6; cursor: default; }
 .site[data-button="underline"] .btn.ghost { border: 0; border-bottom: 1px solid currentColor; border-radius: 0; padding-inline: 0; }
 .site a:focus-visible, .site button:focus-visible, .site summary:focus-visible, .site input:focus-visible, .site select:focus-visible, .site textarea:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
-.site .on-photo { color: #fff; --btn: #fff; --btn-text: #10151c; --link: #fff; --line: rgb(255 255 255 / .3); }
+.site .on-photo { color: #fff; --muted: rgb(255 255 255 / .9); --btn: #fff; --btn-text: #10151c; --link: #fff; --line: rgb(255 255 255 / .3); }
 .site .shade { position: absolute; inset: 0; background: linear-gradient(to top, rgb(5 12 20 / .82), rgb(5 12 20 / .32) 55%, rgb(5 12 20 / .46)); }
 .site .shade.even { background: rgb(5 12 20 / .5); }
 .site .field { display: grid; gap: .35rem; font-size: .9375rem; font-weight: 500; }

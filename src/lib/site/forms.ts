@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { FORM_KINDS } from "./types";
 
 export type FormKind = (typeof FORM_KINDS)[number];
-type ExtraField = { name: string; label: string; type: "date" | "time" | "number" | "text" | "select"; options?: string[] };
+type ExtraField = { name: string; label: string; type: "date" | "time" | "number" | "text" | "select" | "picks"; options?: string[] };
 
 const date = (name: string, label: string): ExtraField => ({ name, label, type: "date" });
 const num = (name: string, label: string): ExtraField => ({ name, label, type: "number" });
@@ -15,7 +15,7 @@ export const FORMS: Record<FormKind, { title: string; submit: string; fields: Ex
   reservation: { title: "Check availability", submit: "Request reservation", fields: [date("check_in", "Check in"), date("check_out", "Check out"), num("guests", "Guests"), txt("room", "Preferred room")] },
   table: { title: "Request a table", submit: "Request table", fields: [date("date", "Date"), { name: "time", label: "Time", type: "time" }, num("guests", "Guests")] },
   dive: { title: "Plan your dives", submit: "Send dive enquiry", fields: [date("date", "Arrival date"), num("divers", "Divers"), pick("certification", "Certification", ["Not certified yet", "Open Water", "Advanced", "Rescue or above"])] },
-  dive_trip: { title: "Plan your days on the water", submit: "Send enquiry", fields: [pick("interest", "I'm interested in", ["Fun dives", "A dive course", "Excursions", "Dives and excursions"]), date("date", "Arrival date"), num("people", "People"), pick("certification", "Dive certification", ["Not certified yet", "Open Water", "Advanced", "Rescue or above", "Not diving"])] },
+  dive_trip: { title: "Plan your days on the water", submit: "Send enquiry", fields: [{ name: "picks", label: "What they chose", type: "picks" }, date("date", "Arrival date"), num("people", "People"), pick("certification", "Dive certification", ["Not certified yet", "Open Water", "Advanced", "Rescue or above", "Not diving"])] },
   surf: { title: "Book your surf", submit: "Send surf enquiry", fields: [date("date", "Start date"), num("surfers", "Surfers"), pick("level", "Your level", ["First time", "Beginner", "Intermediate", "Advanced"])] },
   booking: { title: "Plan your trip", submit: "Send booking enquiry", fields: [date("date", "Travel date"), num("guests", "Guests"), txt("trip", "Trip or destination")] },
   quote: { title: "Request a quote", submit: "Request quote", fields: [txt("location", "Location"), txt("service", "What do you need?")] },
@@ -34,7 +34,7 @@ export const siteEnquirySchema = z.object({
   email: z.union([z.literal(""), z.email("Enter a valid email address").max(200)]).default(""),
   phone: z.union([z.literal(""), z.string().trim().regex(/^\+?[\d\s()-]{6,24}$/, "Enter a valid phone number")]).default(""),
   message: z.string().trim().max(3000).default(""),
-  details: z.record(z.string().max(40), z.string().max(200)).default({}),
+  details: z.record(z.string().max(40), z.string().max(600)).default({}),
   company_url: z.string().max(200).default(""), // honeypot: real visitors never see it
 }).refine((v) => v.email || v.phone, { message: "Add an email or phone number so we can reply", path: ["email"] });
 

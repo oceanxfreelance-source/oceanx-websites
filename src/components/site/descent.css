@@ -1,0 +1,161 @@
+/* The underwater look: waterline banner, water column, depth chart. Colours are mixed from the website's theme. */
+.site { --w1: color-mix(in oklab, var(--primary) 84%, var(--dark)); --w2: color-mix(in oklab, var(--primary) 46%, var(--dark)); --w3: var(--dark); --w4: color-mix(in oklab, var(--dark) 62%, #000); }
+.site [data-tone="water"] { --bg: transparent; --text: var(--on-dark); --muted: color-mix(in srgb, var(--on-dark) 84%, var(--primary)); --card: color-mix(in srgb, var(--on-dark) 8%, transparent); --btn: var(--on-dark); --btn-text: var(--dark); --link: var(--on-dark); --line: color-mix(in srgb, var(--on-dark) 24%, transparent); color-scheme: dark; }
+.site .descent { position: relative; isolation: isolate; --hold: 0px; background: linear-gradient(var(--w1) var(--hold), var(--w2) 42%, var(--w3) 74%, var(--w4)); }
+/* The banner ends in the first water colour, so the gradient only starts below it. */
+.site .descent:has(> .waterline) { --hold: 186svh; }
+.site .descent:has(> .wave-head) { --hold: 76svh; }
+.site .descent > section { position: relative; }
+.site .snow { position: sticky; top: 0; display: block; width: 100%; height: 100vh; margin-bottom: -100vh; pointer-events: none; }
+.site [data-tone="water"] .field input, .site [data-tone="water"] .field select, .site [data-tone="water"] .field textarea { background: color-mix(in srgb, var(--dark) 55%, transparent); }
+.site [data-tone="water"] .field option { background: var(--dark); }
+
+/* Header */
+.site .float-header { position: sticky; top: 0; z-index: 30; height: 0; }
+.site .float-header > div { transition: transform .45s cubic-bezier(.2, .7, .2, 1), background-color .3s; }
+.site .float-header[data-state="away"] > div { transform: translateY(-110%); }
+.site .float-header[data-state="shown"] > div { background: color-mix(in srgb, var(--dark) 88%, transparent); backdrop-filter: blur(14px); color: var(--on-dark); --btn: var(--on-dark); --btn-text: var(--dark); --link: var(--on-dark); }
+
+/* Waterline banner */
+.site .waterline { --p: 0; height: 185svh; }
+.site .waterline-stage { position: sticky; top: 0; height: 100svh; min-height: 36rem; overflow: hidden; }
+.site .waterline-stage > .pic { position: absolute; inset: 0; }
+.site .waterline-stage > .air { height: 62%; bottom: auto; transform: translateY(calc(var(--p) * -130%)); clip-path: polygon(0 0, 100% 0, 100% 79%, 94% 80.4%, 88% 81.4%, 81% 81.7%, 74% 80.9%, 67% 79.6%, 60% 78.9%, 52% 79.2%, 44% 80.4%, 36% 81.6%, 28% 82%, 21% 81.3%, 14% 80%, 7% 79%, 0 79.2%); }
+.site .water-canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; transition: opacity .8s; }
+.site .water-canvas[data-ready] { opacity: 1; }
+.site .waterline-shade { position: absolute; inset: 0; background: linear-gradient(rgb(6 20 30 / .5), rgb(6 20 30 / .12) 26%, transparent 46%, rgb(2 18 26 / .28) 70%, var(--w1) 100%); }
+.site .waterline h1 { position: absolute; inset: 0; margin-inline: auto; display: grid; grid-template-rows: 50% 50%; font-size: calc(clamp(3.8rem, 1.4rem + 7.3vw, 9rem) * var(--hs)); line-height: .95; text-wrap: balance; }
+.site .waterline h1 span { display: block; }
+.site .waterline h1 .above { align-self: end; padding-bottom: clamp(1.8rem, 5svh, 3.5rem); transform: translateY(calc(var(--p) * -62svh)); opacity: calc(1 - var(--p) * 1.3); text-shadow: 0 2px 40px rgb(6 20 30 / .35); }
+.site .waterline h1 .below { padding-top: clamp(1.8rem, 5svh, 3.5rem); text-align: right; transform: translateY(calc(var(--p) * -13svh)); }
+.site .waterline-foot { position: absolute; inset: auto 0 0; padding-bottom: clamp(4rem, 10svh, 6rem); }
+
+/* Headings */
+.site h1, .site h2, .site h3, .site .display { font-stretch: 125%; }
+.site .lead { font-size: calc(clamp(1.55rem, 1rem + 2.3vw, 3.1rem) * var(--hs)); line-height: 1.22; }
+
+/* Panels that open on hover */
+.site .panels { display: grid; grid-auto-flow: column; grid-auto-columns: min(80vw, 22rem); gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc((100vw - min(100vw - 2.5rem, 78rem)) / -2); padding-inline: calc((100vw - min(100vw - 2.5rem, 78rem)) / 2); scroll-padding-inline: 1.25rem; }
+.site .panels > li { position: relative; display: flex; align-items: flex-end; height: 32rem; scroll-snap-align: start; isolation: isolate; }
+.site .panels .pic { position: absolute; inset: 0; z-index: -1; }
+.site .panels .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 22%, color-mix(in srgb, var(--dark) 72%, transparent) 62%, color-mix(in srgb, var(--dark) 94%, transparent)); }
+.site .panels .more { display: grid; }
+@media (hover: hover) and (min-width: 1024px) {
+  .site .panels { display: flex; overflow: visible; margin-inline: 0; padding-inline: 0; }
+  .site .panels > li { flex: 1 1 0; min-width: 0; height: 36rem; transition: flex-grow .7s cubic-bezier(.2, .7, .2, 1); }
+  .site .panels .more { grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .6s cubic-bezier(.2, .7, .2, 1), opacity .3s; }
+  .site .panels .more > div { width: 23rem; overflow: hidden; visibility: hidden; transition: visibility .3s; }
+  .site .panels > li:is(:hover, :focus-within), .site .panels:not(:hover, :focus-within) > li:first-child { flex-grow: 3.4; }
+  .site .panels > li:is(:hover, :focus-within) .more, .site .panels:not(:hover, :focus-within) > li:first-child .more { grid-template-rows: 1fr; opacity: 1; transition-delay: .12s; }
+  .site .panels > li:is(:hover, :focus-within) .more > div, .site .panels:not(:hover, :focus-within) > li:first-child .more > div { visibility: visible; }
+  /* Hidden links must stay reachable by keyboard. */
+  .site .panels .more > div:has(a) { visibility: visible; }
+}
+
+/* Dive sites on a depth chart */
+.site .explorer { position: relative; isolation: isolate; padding-block: clamp(6rem, 12vw, 11rem); }
+.site .explorer-photos { position: absolute; inset: 0; z-index: -1; mask-image: linear-gradient(transparent, #000 20%, #000 78%, transparent); }
+.site .explorer-photos > div { position: absolute; inset: 0; opacity: 0; transform: scale(1.06); transition: opacity 1s, transform 2.4s cubic-bezier(.2, .7, .2, 1); }
+.site .explorer-photos > div[data-on] { opacity: 1; transform: none; }
+.site .explorer-photos .pic { position: absolute; inset: 0; }
+.site .explorer-photos::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--dark) 84%, transparent), color-mix(in srgb, var(--dark) 52%, transparent)); }
+.site .explorer-photos + .wrap .muted { color: var(--on-dark); }
+.site .brief-title { font-size: calc(clamp(2rem, 1.3rem + 2.6vw, 3.6rem) * var(--hs)); line-height: 1; }
+.site .chart { position: relative; height: clamp(21rem, 62vh, 35rem); }
+.site .chart-marks > div { position: absolute; inset-inline: 0; border-top: 1px solid rgb(255 255 255 / .26); }
+.site .chart-marks span { position: absolute; top: .3rem; left: 0; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.site .chart-bars { position: absolute; inset: 0 0 0 4.5rem; display: flex; gap: clamp(.35rem, 1vw, .9rem); }
+.site .chart-bars button { position: relative; flex: 1; min-width: 0; cursor: pointer; }
+.site .chart-bars .bar { position: absolute; inset-inline: 0; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: rgb(255 255 255 / .2); backdrop-filter: blur(8px); border: 1px solid rgb(255 255 255 / .42); color: #fff; transition: background-color .35s, color .35s; }
+.site .chart-bars .bar span { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 600; font-size: clamp(.875rem, .8rem + .3vw, 1.0625rem); line-height: 1.1; max-height: calc(100% - 1.5rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site .chart-bars button:hover .bar { background: rgb(255 255 255 / .36); }
+.site .chart-bars button[aria-selected="true"] .bar { background: var(--accent); border-color: var(--accent); color: var(--dark); }
+
+/* Courses hung on lines at increasing depth */
+.site .lines { display: grid; gap: 0; }
+.site .lines > li { position: relative; padding: 0 0 2.75rem 1.9rem; border-left: 1px solid color-mix(in srgb, currentColor 45%, transparent); }
+.site .lines > li:last-child { padding-bottom: 0; }
+.site .lines > li::before { content: ""; position: absolute; left: -.44rem; top: .35rem; width: .85rem; height: .85rem; border-radius: 50%; background: var(--accent); }
+@media (min-width: 1024px) {
+  .site .lines { grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2rem; }
+  .site .lines > li { border: 0; padding: calc(var(--i) * 4.5rem + 4.5rem) 0 0 0; }
+  .site .lines > li::after { content: ""; position: absolute; left: .4rem; top: 0; width: 1px; height: calc(var(--i) * 4.5rem + 3.2rem); background: color-mix(in srgb, currentColor 50%, transparent); }
+  .site .lines > li::before { left: 0; top: calc(var(--i) * 4.5rem + 2.8rem); }
+}
+
+/* Photo that fades into the water around it */
+.site .immersed { position: relative; isolation: isolate; display: flex; min-height: max(118svh, 50rem); padding-block: clamp(7rem, 18vh, 13rem) 55svh; }
+.site .immersed > .pic { position: absolute; inset: 0; z-index: -1; background: none; mask-image: linear-gradient(transparent, #000 26%, #000 72%, transparent); }
+.site .immersed > .pic img { object-position: 50% 100%; }
+.site .immersed > .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--w2) 80%, transparent), transparent 75%); }
+
+/* Gallery that travels sideways while the page moves */
+.site .drift { overflow-x: auto; scrollbar-width: none; }
+.site .drift > div > div { display: flex; align-items: center; gap: clamp(.75rem, 1.6vw, 1.5rem); width: max-content; padding-inline: 1.25rem; }
+.site .drift figure { width: clamp(15rem, 27vw, 27rem); aspect-ratio: 3 / 4; }
+.site .drift figure:nth-child(even) { width: clamp(17rem, 36vw, 36rem); aspect-ratio: 4 / 3; }
+.site .slide { display: block; width: 100%; height: 100%; cursor: zoom-in; }
+
+.lightbox { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; background: #01090e; color: #fff; touch-action: pan-y; }
+.lightbox-photo { position: absolute; inset: 1rem 1rem 5rem; animation: site-fade .4s both; }
+.lightbox-photo img { object-fit: contain; }
+.lightbox-bar { position: absolute; inset: auto 1.25rem .75rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; }
+.lightbox-bar button { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 50%; cursor: pointer; }
+.lightbox-bar button:hover { background: rgb(255 255 255 / .16); }
+.lightbox-bar button:focus-visible { outline: 2px solid #fff; }
+
+/* Packages */
+.site .plans { display: grid; }
+.site .plans > li { display: flex; flex-direction: column; padding-block: 2.5rem; border-top: 1px solid var(--line); }
+@media (min-width: 1024px) {
+  .site .plans { grid-template-columns: repeat(3, 1fr); row-gap: 3rem; }
+  .site .plans > li { padding: .5rem 2.5rem; border-top: 0; border-left: 1px solid var(--line); }
+  .site .plans > li:nth-child(3n + 1) { padding-left: 0; border-left: 0; }
+}
+
+/* Things to choose in the enquiry form */
+.site .picks { display: flex; flex-wrap: wrap; gap: .5rem; }
+.site .picks label { position: relative; cursor: pointer; }
+.site .picks input { position: absolute; opacity: 0; inset: 0; }
+.site .picks span { display: flex; align-items: center; min-height: 2.75rem; padding: .4rem 1.1rem; border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 999px; transition: background-color .2s, color .2s; }
+.site .picks label:hover span { background: color-mix(in srgb, currentColor 12%, transparent); }
+.site .picks input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--dark); font-weight: 600; }
+.site .picks input:focus-visible + span { outline: 2px solid var(--link); outline-offset: 3px; }
+
+/* Page heading whose photo ends in a wave */
+.site .wave-head { position: relative; display: flex; align-items: flex-end; min-height: 72svh; padding-block: 9rem clamp(5rem, 12vw, 10rem); overflow: hidden; }
+.site .wave-head > svg { position: absolute; inset: auto 0 -1px; width: 100%; height: clamp(2.5rem, 7vw, 7rem); color: var(--base); }
+.site .descent .wave-head > svg { display: none; }
+.site .descent .wave-head .shade { background: linear-gradient(rgb(3 20 30 / .42), rgb(3 20 30 / .12) 35%, color-mix(in srgb, var(--w1) 70%, transparent) 78%, var(--w1)); }
+
+/* Footer on the sea floor */
+.site .seabed { background: linear-gradient(var(--w4), #000); }
+.site .seabed .name { background: linear-gradient(var(--on-dark), color-mix(in srgb, var(--primary) 70%, #000)); background-clip: text; color: transparent; }
+
+.site .gauge { position: fixed; z-index: 20; right: 1.6rem; top: 50%; height: 15rem; width: .8rem; translate: 0 -50%; display: none; color: #fff; text-shadow: 0 0 10px rgb(0 15 25 / .8); pointer-events: none; background: repeating-linear-gradient(rgb(255 255 255 / .55) 0 1px, transparent 1px 1.5rem); }
+.site .gauge-mark { position: absolute; right: 1.4rem; top: calc(var(--d, 0) * 100%); translate: 0 -50%; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+.site .gauge-mark small { margin-left: .15rem; font-size: .8em; }
+@media (min-width: 1440px) { .site .gauge { display: block; } }
+
+@keyframes site-fade { from { opacity: 0; } }
+@keyframes site-lit { from { opacity: .22; } to { opacity: 1; } }
+@keyframes site-surface { from { opacity: 0; transform: translateY(3.5rem); } }
+@keyframes site-sink { from { transform: scale(1.14) translateY(-3%); } to { transform: scale(1.14) translateY(3%); } }
+@keyframes site-drift { to { transform: translateX(calc(-100% + 100vw)); } }
+@media (prefers-reduced-motion: no-preference) {
+  .site .brief { animation: site-rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+  @supports (animation-timeline: view()) {
+    .site .descent .reveal { animation: site-surface linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    .site .lead { view-timeline: --lead block; }
+    .site .lead span { animation: site-lit linear both; animation-timeline: --lead; animation-range: cover calc(12% + var(--i) * 34%) cover calc(20% + var(--i) * 34%); }
+    .site .sink .pic img { animation: site-sink linear both; animation-timeline: view(); }
+    @media (hover: hover) and (min-width: 1024px) {
+      .site .drift { overflow: hidden; view-timeline: --drift block; }
+      .site .drift > div > div { animation: site-drift linear both; animation-timeline: --drift; animation-range: entry 40% exit 60%; }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site .waterline { height: auto; }
+  .site .explorer-photos > div { transition: none; transform: none; }
+}

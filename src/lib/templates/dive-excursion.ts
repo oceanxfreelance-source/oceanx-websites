@@ -2,8 +2,9 @@ import { photo } from "../site/photos";
 import type { TemplateDefinition } from "./index";
 
 /**
- * Dive & Excursion Centre. The homepage gets darker as you scroll, like a descent:
- * white surface, pale shallows, teal reef, near-black deep water.
+ * Dive & Excursion Centre. The homepage is one dive: it opens at the waterline, and the water darkens
+ * as the visitor scrolls past the boat trips, the reef, the dive sites at their real depths and the courses.
+ * Pages about time above the water (excursions, contact, about) stay light.
  */
 export const diveExcursion: TemplateDefinition = {
   slug: "dive-excursion",
@@ -14,52 +15,53 @@ export const diveExcursion: TemplateDefinition = {
   demo: { slug: "demo-diving", name: "Kandu & Reef (sample)" },
   config: {
     theme: {
-      bg: "#ffffff", surface: "#e6f3f3", text: "#08282f", muted: "#48666c", primary: "#06586a", onPrimary: "#ffffff", accent: "#ff7452", dark: "#03202a", onDark: "#eaf7f7",
-      display: "bricolage", body: "figtree", radius: 14, weight: 650, caps: false, tracking: -0.035, scale: 0.88, button: "pill",
+      bg: "#ffffff", surface: "#e2eff6", text: "#061f2e", muted: "#3f5b6b", primary: "#07628f", onPrimary: "#ffffff", accent: "#ff8a66", dark: "#021524", onDark: "#ecf8f7",
+      display: "archivo-expanded", body: "figtree", radius: 20, weight: 600, caps: false, tracking: -0.035, scale: 0.82, button: "pill",
     },
-    header: "overlay",
-    footer: "statement",
+    header: "float",
+    footer: "seabed",
     editable: ["business", "hero", "contact", "hours", "social", "dive_sites", "excursions", "packages", "certifications", "gallery", "team", "faq", "testimonials"],
     pages: [
       { slug: "", title: "Home", sections: [
-        { type: "hero", variant: "poster" },
-        { type: "items", collection: "excursions", layout: "scroller", limit: 6, heading: "Days out on the boat", intro: "No dive card needed. Every trip leaves from our jetty with snorkel gear, water and a guide.", link: "excursions", linkLabel: "All excursions" },
-        { type: "items", collection: "dive_sites", layout: "overlay", limit: 3, tone: "surface", heading: "Where we dive", intro: "We choose the site each morning, once we have seen the current.", link: "diving", linkLabel: "All dive sites" },
-        { type: "items", collection: "packages", layout: "pricing", tone: "surface", heading: "Packages", intro: "Combine dives with time above the water." },
-        { type: "about", variant: "split", tone: "primary", link: "about", linkLabel: "Meet the team" },
-        { type: "items", collection: "certifications", layout: "ledger", tone: "dark", limit: 4, heading: "Learn to dive", link: "courses", linkLabel: "Course details" },
-        { type: "enquiry", variant: "band", tone: "dark", form: "dive_trip", intro: "Tell us when you arrive and what you would like to see. We will reply with a plan and a price." },
+        { type: "hero", variant: "waterline" },
+        { type: "items", collection: "excursions", layout: "panels", tone: "water", limit: 5, heading: "Days out on the boat", intro: "No dive card needed. Every trip leaves from our jetty with snorkel gear, water and a guide.", link: "excursions", linkLabel: "All excursions" },
+        { type: "about", variant: "immersed", tone: "water", link: "about", linkLabel: "Meet the team" },
+        { type: "items", collection: "dive_sites", layout: "depth-chart", tone: "water", heading: "Pick your depth", intro: "Every site, drawn where we dive it. We choose each morning, once we have seen the current.", link: "diving", linkLabel: "More about diving" },
+        { type: "items", collection: "certifications", layout: "lines", tone: "water", limit: 4, heading: "Learn to go deeper", intro: "Start with one breath in the shallows. Each course takes you further down the line.", link: "courses", linkLabel: "Course details" },
+        { type: "gallery", layout: "drift", tone: "water", heading: "Seen on our trips", link: "gallery", linkLabel: "Open the gallery" },
+        { type: "items", collection: "packages", layout: "plans", tone: "water", heading: "Packages", intro: "Combine dives with time above the water." },
+        { type: "enquiry", variant: "planner", tone: "water", form: "dive_trip", intro: "Choose what you like the look of and tell us when you arrive. We will reply with a plan and a price." },
       ] },
       { slug: "diving", title: "Diving", sections: [
-        { type: "page_header", image: photo("dive1"), heading: "Diving", intro: "Channels, thilas and sheltered house reefs, in groups of four or fewer." },
-        { type: "items", collection: "dive_sites", layout: "table", heading: "Dive sites" },
-        { type: "items", collection: "packages", layout: "pricing", tone: "surface", heading: "Packages" },
-        { type: "cta", heading: "Bring your certification card and logbook", intro: "Not sure a site suits your level? Ask us before you book.", tone: "primary", linkLabel: "Ask about diving" },
+        { type: "page_header", variant: "wave", image: photo("dive1"), heading: "Diving", intro: "Channels, thilas and sheltered house reefs, in groups of four or fewer." },
+        { type: "items", collection: "dive_sites", layout: "depth-chart", tone: "water", heading: "Our sites by depth" },
+        { type: "items", collection: "packages", layout: "plans", tone: "water", heading: "Packages" },
+        { type: "cta", image: photo("dive9"), heading: "Bring your certification card and logbook", intro: "Not sure a site suits your level? Ask us before you book.", linkLabel: "Ask about diving" },
       ] },
       { slug: "excursions", title: "Excursions", sections: [
-        { type: "page_header", image: photo("boat8"), heading: "Excursions", intro: "Half a day, a full day or just the sunset." },
+        { type: "page_header", variant: "wave", image: photo("boat8"), heading: "Excursions", intro: "Half a day, a full day or just the sunset." },
         { type: "items", collection: "excursions", layout: "rows" },
-        { type: "cta", heading: "Want the boat to yourselves?", intro: "All of these trips can run privately for families and groups.", tone: "dark", linkLabel: "Ask about a private trip" },
+        { type: "cta", image: photo("beach2"), heading: "Want the boat to yourselves?", intro: "All of these trips can run privately for families and groups.", linkLabel: "Ask about a private trip" },
       ] },
       { slug: "courses", title: "Courses", sections: [
-        { type: "page_header", image: photo("dive6"), heading: "Courses", intro: "From a first breath underwater to leading your own dives." },
-        { type: "items", collection: "certifications", layout: "ledger", heading: "What you can learn" },
-        { type: "items", collection: "faq", layout: "faq", tone: "surface", heading: "Before you dive" },
-        { type: "cta", tone: "primary", heading: "Start with one dive", intro: "If you love it, that dive can count towards your first course.", linkLabel: "Book a first dive" },
+        { type: "page_header", variant: "wave", image: photo("dive6"), heading: "Courses", intro: "From a first breath underwater to leading your own dives." },
+        { type: "items", collection: "certifications", layout: "lines", tone: "water", heading: "One step down at a time" },
+        { type: "items", collection: "faq", layout: "faq", tone: "water", heading: "Before you dive" },
+        { type: "cta", image: photo("dive13"), heading: "Start with one dive", intro: "If you love it, that dive can count towards your first course.", linkLabel: "Book a first dive" },
       ] },
       { slug: "about", title: "About", sections: [
-        { type: "page_header" },
+        { type: "page_header", variant: "wave", image: photo("boat6"), heading: "About us" },
         { type: "about", variant: "overlap" },
         { type: "items", collection: "team", layout: "people", tone: "surface", heading: "On the boat with you" },
         { type: "items", collection: "testimonials", layout: "quotes", heading: "From our guests" },
       ] },
       { slug: "gallery", title: "Gallery", sections: [
-        { type: "page_header", intro: "Above and below the surface." },
-        { type: "gallery", layout: "mosaic" },
+        { type: "page_header", tone: "water", intro: "Above and below the surface. Open any photo to see it full size." },
+        { type: "gallery", layout: "mosaic", tone: "water" },
       ] },
       { slug: "contact", title: "Plan a trip", sections: [
-        { type: "page_header", intro: "Write to us here or send a WhatsApp message." },
-        { type: "enquiry", variant: "split", form: "dive_trip", heading: "Your plans" },
+        { type: "page_header", variant: "wave", image: photo("beach1"), intro: "Write to us here or send a WhatsApp message." },
+        { type: "enquiry", variant: "planner", tone: "default", form: "dive_trip", heading: "Your plans", intro: "Choose anything that interests you. Nothing is booked until we have both agreed the day and the price." },
         { type: "hours", tone: "surface", heading: "When to find us" },
         { type: "map" },
       ] },
@@ -72,13 +74,13 @@ export const diveExcursion: TemplateDefinition = {
         description: "Diving, courses and boat excursions from a local island in the Maldives.",
         about: "We are a small dive and excursion centre on a local island. The jetty is a short walk from the guesthouses, and most of our sites are under half an hour away by dhoni.\n\nWe keep groups small, brief every dive properly and turn back when the current says so. On land or in the water, you will usually be with the same guide for your whole stay.",
       },
-      hero: { headline: "Breathe in. Drop under.", subheadline: "Guided dives, courses and boat trips from a local island in the Maldives.", image: photo("dive3"), image2: photo("dive12"), image3: photo("dive10"), cta: "Plan a trip" },
+      hero: { headline: "Breathe in. Drop under.", subheadline: "Guided dives, courses and boat trips from a local island in the Maldives.", image: photo("dive3"), image2: photo("dive7"), image3: photo("dive10"), cta: "Plan a trip" },
       contact: { phone: "+960 000 0000", whatsapp: "+960 000 0000", email: "hello@example.com", address: "Harbour Road\nSample Island, Maldives", map: "Maldives" },
       hours: { features: ["Saturday to Thursday | 07:30 – 19:00", "Friday | 14:00 – 19:00"], note: "Morning boats leave at 08:30. Please be at the centre 30 minutes before." },
     },
     collections: {
       dive_sites: [
-        { title: "Coral Garden", description: "A sloping reef covered in hard coral, with anemones from five metres. Our usual first dive of the week.", depth: "5–18 m", level: "All levels", current: "Mild", marine_life: "Clownfish, turtles", image: photo("dive5") },
+        { title: "Coral Garden", description: "A sloping reef covered in hard coral, with anemones from five metres. Our usual first dive of the week.", depth: "5–18 m", level: "All levels", current: "Mild", marine_life: "Clownfish, turtles", image: photo("dive6") },
         { title: "Blue Corner", description: "A channel edge where you hook in and watch. Best on an incoming current with clear water.", depth: "15–30 m", level: "Advanced", current: "Strong", marine_life: "Reef sharks, trevally", image: photo("dive9") },
         { title: "The Overhang", description: "A long ledge packed with soft coral and glassfish. Bring a torch for the colours.", depth: "12–25 m", level: "Open Water", current: "Mild to medium", marine_life: "Glassfish, groupers", image: photo("dive1") },
         { title: "Jack Thila", description: "An underwater pinnacle you can circle in one dive, with schools of jacks on the up-current side.", depth: "10–28 m", level: "Open Water, 20 dives", current: "Medium", marine_life: "Jacks, batfish", image: photo("boat3") },
@@ -88,7 +90,7 @@ export const diveExcursion: TemplateDefinition = {
         { title: "Sandbank day", description: "A strip of white sand with nobody else on it. We set up shade and lunch, and you swim, snorkel and do very little.", price: "USD 55", duration: "5 hours", image: photo("boat8") },
         { title: "Turtle reef snorkelling", description: "Two drift snorkels along a reef where green and hawksbill turtles feed. Suitable for confident swimmers.", price: "USD 40", duration: "3 hours", image: photo("dive10") },
         { title: "Dolphin cruise", description: "We head for the channel in late afternoon, when spinner dolphins come through. Sightings are common, never guaranteed.", price: "USD 35", duration: "2 hours", image: photo("dive14") },
-        { title: "Sunset fishing", description: "Handline fishing the Maldivian way. Your catch can be grilled back on the island.", price: "USD 40", duration: "3 hours", image: photo("dive7") },
+        { title: "Sunset fishing", description: "Handline fishing the Maldivian way. Your catch can be grilled back on the island.", price: "USD 40", duration: "3 hours", image: photo("dive2") },
         { title: "Island hopping", description: "Two inhabited islands and a picnic beach in one day, with time to walk, eat and swim.", price: "USD 65", duration: "Full day", image: photo("beach3") },
       ],
       packages: [

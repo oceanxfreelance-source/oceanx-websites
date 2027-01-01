@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { INDUSTRIES } from "./site/collections";
-import { ABOUTS, ENQUIRIES, FOOTERS, FORM_KINDS, GALLERIES, HEADERS, HEROES, LAYOUTS, sectionSettingsSchema, SECTION_TYPES, themeSchema, TONES } from "./site/types";
+import { ABOUTS, ENQUIRIES, FOOTERS, FORM_KINDS, GALLERIES, HEADERS, HEROES, LAYOUTS, PAGE_HEADS, sectionSettingsSchema, SECTION_TYPES, themeSchema, TONES } from "./site/types";
 
 /** Validation shared by the admin forms (in the browser) and the server actions. */
 const req = (label: string, max = 160) => z.string().trim().min(1, `${label} is required`).max(max, `Keep this under ${max} characters`);
@@ -62,5 +62,5 @@ const title = (v: string) => (v ? v[0].toUpperCase() + v.slice(1).replace(/[-_]/
 export const toOptions = (values: readonly string[]) => values.map((v) => ({ value: v, label: title(v) }));
 export const humanize = title;
 
-export const SECTION_VARIANTS: Record<string, readonly string[]> = { hero: HEROES, about: ABOUTS, enquiry: ENQUIRIES };
+export const SECTION_VARIANTS: Record<string, readonly string[]> = { hero: HEROES, about: ABOUTS, enquiry: ENQUIRIES, page_header: PAGE_HEADS };
 export { sectionSettingsSchema };

@@ -6,12 +6,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { VideoSource } from "@/lib/site/collections";
 import { FORMS, type FormKind } from "@/lib/site/forms";
 
-export function MobileMenu({ links, children }: { links: { href: string; label: string }[]; children?: React.ReactNode }) {
+export function MobileMenu({ links, children, tone = "default" }: { links: { href: string; label: string }[]; children?: React.ReactNode; tone?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   return (
     <>
       <button type="button" className="grid size-11 place-items-center lg:hidden" aria-label="Open menu" onClick={() => ref.current?.showModal()}><Menu /></button>
-      <dialog ref={ref} aria-label="Menu" data-tone="default" className="m-0 h-dvh max-h-none w-screen max-w-none p-6 backdrop:bg-black/40">
+      <dialog ref={ref} aria-label="Menu" data-tone={tone} className="m-0 h-dvh max-h-none w-screen max-w-none p-6 backdrop:bg-black/40">
         <div className="flex justify-end"><button type="button" className="grid size-11 place-items-center" aria-label="Close menu" onClick={() => ref.current?.close()}><X /></button></div>
         <nav className="mt-4 grid gap-1">
           {links.map((l) => <Link key={l.href} href={l.href} prefetch={false} onClick={() => ref.current?.close()} className="display py-2 text-3xl">{l.label}</Link>)}
@@ -43,16 +43,26 @@ export function Tracker({ website, slug }: { website: string; slug: string }) {
   return null;
 }
 
-export function EnquiryForm({ website, slug, kind, live, contactUrl }: { website: string; slug: string; kind: FormKind; live: boolean; contactUrl: string }) {
+export function EnquiryForm({ website, slug, kind, live, contactUrl, choices = [] }: { website: string; slug: string; kind: FormKind; live: boolean; contactUrl: string; choices?: { label: string; items: string[] }[] }) {
   const form = FORMS[kind];
   const id = useId();
   const [state, setState] = useState<{ status: "idle" | "sending" | "sent" | "sample" | "error"; message?: string }>({ status: "idle" });
+  const [picked, setPicked] = useState<string[]>([]);
+  const known = choices.flatMap((c) => c.items);
+  const knownKey = known.join("|");
+  // "Ask about this" links carry the name of the trip or course.
+  useEffect(() => {
+    const about = new URLSearchParams(location.search).get("about");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only known in the browser
+    if (about && knownKey.split("|").includes(about)) setPicked([about]);
+  }, [knownKey]);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!live) return setState({ status: "sample" });
     const element = e.currentTarget;
     const values = Object.fromEntries(new FormData(element)) as Record<string, string>;
+    if (picked.length) values.picks = picked.join(", ").slice(0, 600);
     const { name, email, phone, message, company_url, ...details } = values;
     setState({ status: "sending" });
     try {
@@ -63,6 +73,7 @@ export function EnquiryForm({ website, slug, kind, live, contactUrl }: { website
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       element.reset();
+      setPicked([]);
       setState({ status: "sent" });
     } catch (error) {
       setState({ status: "error", message: error instanceof Error && error.message ? error.message : "Your message was not sent. Please try again." });
@@ -75,12 +86,17 @@ export function EnquiryForm({ website, slug, kind, live, contactUrl }: { website
   const field = (name: string, label: string, input: React.ReactNode, wide = false) => <label key={name} htmlFor={`${id}-${name}`} className={`field ${wide ? "sm:col-span-2" : ""}`}>{label}{input}</label>;
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+      {form.fields.some((f) => f.type === "picks") && choices.filter((c) => c.items.length).map((c) => (
+        <fieldset key={c.label} className="mb-3 sm:col-span-2"><legend className="mb-2.5 font-semibold">{c.label}</legend>
+          <div className="picks">{c.items.map((item) => <label key={item}><input type="checkbox" checked={picked.includes(item)} onChange={(e) => setPicked((p) => (e.target.checked ? [...p, item] : p.filter((x) => x !== item)))} /><span>{item}</span></label>)}</div>
+        </fieldset>
+      ))}
       {field("name", "Name", <input id={`${id}-name`} name="name" required maxLength={120} autoComplete="name" />, true)}
       {field("email", "Email", <input id={`${id}-email`} name="email" type="email" autoComplete="email" />)}
       {field("phone", "Phone or WhatsApp", <input id={`${id}-phone`} name="phone" type="tel" autoComplete="tel" />)}
-      {form.fields.map((f) => field(f.name, f.label, f.type === "select"
+      {form.fields.filter((f) => f.type !== "picks").map((f, i, all) => field(f.name, f.label, f.type === "select"
         ? <select id={`${id}-${f.name}`} name={f.name} defaultValue=""><option value="">Choose</option>{f.options?.map((o) => <option key={o}>{o}</option>)}</select>
-        : <input id={`${id}-${f.name}`} name={f.name} type={f.type} min={f.type === "number" ? 1 : undefined} maxLength={200} />))}
+        : <input id={`${id}-${f.name}`} name={f.name} type={f.type} min={f.type === "number" ? 1 : undefined} maxLength={200} />, all.length % 2 === 1 && i === all.length - 1))}
       {field("message", "Message", <textarea id={`${id}-message`} name="message" rows={4} maxLength={3000} />, true)}
       <input name="company_url" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px]" />
       {state.status === "error" && <p role="alert" className="sm:col-span-2">{state.message}</p>}

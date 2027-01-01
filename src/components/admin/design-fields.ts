@@ -1,7 +1,7 @@
 import type { FormField } from "@/components/app/form";
 import { humanize, toOptions } from "@/lib/schemas";
 import { COLLECTIONS } from "@/lib/site/collections";
-import { ABOUTS, ENQUIRIES, FONTS, FOOTERS, FORM_KINDS, GALLERIES, HEADERS, HEROES, LAYOUTS, SECTION_TYPES, TONES } from "@/lib/site/types";
+import { ABOUTS, ENQUIRIES, FONTS, FOOTERS, FORM_KINDS, GALLERIES, HEADERS, HEROES, LAYOUTS, PAGE_HEADS, SECTION_TYPES, TONES } from "@/lib/site/types";
 
 const auto = { value: "", label: "Design default" };
 const SECTION_LABELS: Record<string, string> = { page_header: "Page heading", items: "List of items", cta: "Call to action", hours: "Opening hours" };
@@ -29,6 +29,7 @@ export const sectionFields = (pages: { slug: string; title: string }[]): FormFie
   { name: "variant", label: "Style", type: "select", options: [auto, ...toOptions(HEROES)], when: only("hero") },
   { name: "variant", label: "Style", type: "select", options: [auto, ...toOptions(ABOUTS)], when: only("about") },
   { name: "variant", label: "Style", type: "select", options: [auto, ...toOptions(ENQUIRIES)], when: only("enquiry") },
+  { name: "variant", label: "Style", type: "select", options: [auto, ...toOptions(PAGE_HEADS)], when: only("page_header") },
   { name: "form", label: "Form", type: "select", options: [auto, ...toOptions(FORM_KINDS)], when: only("enquiry") },
   { name: "limit", label: "Show at most", type: "number", step: "1", hint: "Leave empty to show all", when: only("items", "gallery") },
   { name: "heading", label: "Heading", wide: true, when: only("page_header", "about", "items", "gallery", "enquiry", "hours", "map", "cta") }, { name: "intro", label: "Intro text", type: "textarea", when: only("page_header", "about", "items", "gallery", "enquiry", "hours", "map", "cta") },

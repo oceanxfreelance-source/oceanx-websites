@@ -18,7 +18,7 @@ export type Ctx = {
 export const str = (data: ContentData, key: string) => (typeof data[key] === "string" ? (data[key] as string) : "");
 export const rows = (data: ContentData, key = "features") => (Array.isArray(data[key]) ? (data[key] as string[]) : []);
 
-const canOptimize = (src: string) => src.startsWith("https://images.unsplash.com/") || (STORAGE_URL !== "" && src.startsWith(`${STORAGE_URL}/`));
+export const canOptimize = (src: string) => src.startsWith("https://images.unsplash.com/") || (STORAGE_URL !== "" && src.startsWith(`${STORAGE_URL}/`));
 
 /** Cover image that fills its box; a tinted block stands in while no photo has been added. */
 export function Pic({ src, alt = "", className = "", sizes = "(min-width: 1024px) 50vw, 100vw", priority = false, video }: { src?: string; alt?: string; className?: string; sizes?: string; priority?: boolean; video?: string }) {

@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { FOOTERS, HEADERS, type SiteBundle, type SitePage, type Theme } from "@/lib/site/types";
+import { depthRange } from "@/lib/site/depth";
 import { safeUrl } from "@/lib/site/collections";
 import { MobileMenu, Tracker } from "./client";
 import { siteFontVariables } from "./fonts";
 import { Hero } from "./heroes";
 import { Logo, str, WhatsAppIcon, whatsappUrl, type Ctx } from "./parts";
 import { About, ContactList, Cta, Enquiry, Gallery, Hours, Items, MapSection, PageHeader } from "./sections";
+import { DepthGauge, FloatHeader, MarineSnow } from "./water";
 import "./site.css";
+import "./descent.css";
 
 function themeStyle(t: Theme): React.CSSProperties {
   const radius = { pill: "999px", square: "0px", soft: "10px", underline: "0px" }[t.button] ?? "0px";
@@ -24,13 +27,14 @@ function Header({ ctx, variant, page, overlay }: { ctx: Ctx; variant: string; pa
   const home = <Link href={ctx.href("")} prefetch={false} aria-label="Home"><Logo ctx={ctx} /></Link>;
   const nav = (list = links) => list.map((l) => <Link key={l.slug} href={l.href} prefetch={false} aria-current={l.slug === page.slug ? "page" : undefined} className="whitespace-nowrap py-2">{l.label}</Link>);
   const cta = contact && <Link href={ctx.href("contact")} prefetch={false} className="btn !hidden !min-h-11 !py-2 sm:!inline-flex">{contact.title}</Link>;
-  const menu = <MobileMenu links={mobile}>{contact && <Link href={ctx.href("contact")} prefetch={false} className="btn">{contact.title}</Link>}</MobileMenu>;
+  const menu = <MobileMenu links={mobile} tone={variant === "float" ? "dark" : "default"}>{contact && <Link href={ctx.href("contact")} prefetch={false} className="btn">{contact.title}</Link>}</MobileMenu>;
   const wrapper = overlay ? "absolute inset-x-0 top-0 z-20" : "relative z-20";
 
   if (variant === "centered") {
     const half = Math.ceil(links.length / 2);
     return <header className={`${wrapper} ${overlay ? "" : "border-b"}`} style={{ borderColor: "var(--line)" }}><div className="wrap grid grid-cols-[1fr_auto] items-center gap-6 py-5 lg:grid-cols-[1fr_auto_1fr]"><nav aria-label="Main" className="hidden gap-8 lg:flex">{nav(links.slice(0, half))}</nav>{home}<div className="flex items-center justify-end gap-8"><nav aria-label="More" className="hidden gap-8 lg:flex">{nav(links.slice(half))}{contact && nav([{ href: ctx.href("contact"), label: contact.title, slug: "contact" }])}</nav>{menu}</div></div></header>;
   }
+  if (variant === "float") return <FloatHeader><div><div className="wrap flex items-center justify-between gap-8 py-4">{home}<nav aria-label="Main" className="hidden gap-8 lg:flex">{nav()}</nav><div className="flex items-center gap-2">{cta}{menu}</div></div></div></FloatHeader>;
   if (variant === "pill") return <header className={`${overlay ? "absolute inset-x-0 top-4 z-20" : "relative z-20 pt-4"}`}><div data-tone="default" className="mx-auto flex w-[min(100%-1.5rem,74rem)] items-center justify-between gap-6 rounded-full py-2 pl-6 pr-2 shadow-lg shadow-black/10">{home}<nav aria-label="Main" className="hidden gap-7 lg:flex">{nav()}</nav><div className="flex items-center gap-2">{cta}{menu}</div></div></header>;
   const c = ctx.one("contact");
   return (
@@ -49,6 +53,7 @@ function Footer({ ctx, variant }: { ctx: Ctx; variant: string }) {
   const links = <ul className="grid gap-1.5">{ctx.bundle.pages.filter((p) => p.show_in_nav).map((p) => <li key={p.id}><Link href={ctx.href(p.slug)} prefetch={false} className="underline-offset-4 hover:underline">{p.slug === "" ? "Home" : p.title}</Link></li>)}</ul>;
   const socials = networks.length > 0 && <ul className="flex flex-wrap gap-x-5 gap-y-2">{networks.map(([k, url]) => <li key={k}><a href={url} target="_blank" rel="noopener noreferrer" className="capitalize underline underline-offset-4">{k === "tiktok" ? "TikTok" : k === "youtube" ? "YouTube" : k}</a></li>)}</ul>;
   const legal = <p className="muted text-sm">© {new Date().getFullYear()} {name}</p>;
+  if (variant === "seabed") return <footer data-tone="dark" className="seabed"><div className="wrap pb-8 pt-24"><div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr]"><div className="max-w-sm"><p className="text-lg">{str(business, "description")}</p><div className="mt-5">{socials}</div><a href="#top" className="btn ghost mt-8">Back to the surface</a></div>{links}<ContactList ctx={ctx} /></div><p aria-hidden className="display name mt-20 break-words pb-2 text-[calc(clamp(2.6rem,10.6vw,10.5rem)*var(--hs))] !leading-none">{name}</p><div className="rule mt-10 pt-6">{legal}</div></div></footer>;
   if (variant === "compact") return <footer data-tone="surface"><div className="wrap flex flex-wrap items-center justify-between gap-6 py-10"><Logo ctx={ctx} />{socials}{legal}</div></footer>;
   if (variant === "statement") return <footer data-tone="dark"><div className="wrap pb-8 pt-20"><div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr]"><div className="max-w-sm"><p className="text-lg">{str(business, "description")}</p><div className="mt-5">{socials}</div></div>{links}<ContactList ctx={ctx} /></div><p aria-hidden className="display mt-16 break-words text-[calc(clamp(3rem,10.5vw,10rem)*var(--hs))] !leading-[.95]">{name}</p><div className="rule mt-10 pt-6">{legal}</div></div></footer>;
   return <footer data-tone="dark"><div className="wrap py-16"><div className="grid gap-10 md:grid-cols-[2fr_1fr_1.4fr]"><div className="max-w-sm"><p className="display text-2xl">{name}</p><p className="muted mt-3">{str(business, "description")}</p><div className="mt-5">{socials}</div></div>{links}<ContactList ctx={ctx} /></div><div className="rule mt-12 pt-6">{legal}</div></div></footer>;
@@ -71,16 +76,20 @@ export function SiteRenderer({ bundle, page, basePath = "", mode, contactUrl }: 
   };
   const first = page.sections[0];
   // The header sits on top of the first section when that section is a full-bleed photo.
-  const onPhoto = (first?.type === "hero" && ["full", "centered", "poster"].includes(first.settings.variant ?? "full")) || (first?.type === "page_header" && Boolean(first.settings.image));
-  const overlay = onPhoto && headerStyle !== "contact-bar";
+  const onPhoto = (first?.type === "hero" && ["full", "centered", "poster", "waterline"].includes(first.settings.variant ?? "full")) || (first?.type === "page_header" && Boolean(first.settings.image));
+  const underwater = page.sections.some((x) => x.settings.tone === "water");
+  const float = headerStyle === "float";
+  const overlay = float || (onPhoto && headerStyle !== "contact-bar");
+  const deepest = Math.max(18, ...ctx.list("dive_sites").map((x) => depthRange(str(x.data, "depth"))?.[1] ?? 0));
   const wa = whatsappUrl(ctx);
   const header = <Header ctx={ctx} variant={HEADERS.includes(headerStyle) ? headerStyle : "solid"} page={page} overlay={overlay} />;
 
   return (
-    <div className={`site ${siteFontVariables}`} style={themeStyle(site.theme)} data-button={site.theme.button}>
+    <div id="top" className={`site ${siteFontVariables}`} style={themeStyle(site.theme)} data-button={site.theme.button}>
       <div className="relative">
-        <div className={overlay ? "on-photo" : ""}>{header}</div>
-        <main>
+        <div className={onPhoto || (float && underwater) ? "on-photo contents" : float ? "contents" : ""}>{header}</div>
+        <main className={underwater ? "descent" : undefined} data-tone={underwater ? "water" : undefined}>
+          {underwater && <MarineSnow />}
           {page.sections.map(({ id, type, settings }) => {
             const props = { ctx, s: settings };
             switch (type) {
@@ -100,6 +109,7 @@ export function SiteRenderer({ bundle, page, basePath = "", mode, contactUrl }: 
       </div>
       <Footer ctx={ctx} variant={FOOTERS.includes(footerStyle) ? footerStyle : "columns"} />
       {wa && <a href={wa} aria-label="Chat on WhatsApp" className="fixed bottom-5 right-5 z-30 grid size-14 place-items-center rounded-full bg-[#128c4a] text-white shadow-lg shadow-black/25"><WhatsAppIcon className="size-7" /></a>}
+      {underwater && page.slug === "" && <DepthGauge max={deepest} />}
       {mode === "live" && <Tracker website={site.id} slug={site.slug} />}
     </div>
   );

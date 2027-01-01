@@ -38,7 +38,7 @@ export const COLLECTIONS: Collection[] = [
   { key: "hero", label: "Homepage banner", item: "Homepage banner", singleton: true, fields: [
     text("headline", "Headline", { required: true, max: 120 }), area("subheadline", "Supporting text", { max: 320 }), image("image", "Main photo"),
     { name: "video", label: "Background video", type: "video", hint: "Optional. A short clip that plays without sound instead of the main photo. Up to 15 MB." },
-    image("image2", "Second photo"), image("image3", "Third photo"), text("cta", "Button text", { max: 40 })] },
+    { ...image("image2", "Second photo"), hint: "Only some designs use this. On the waterline banner it is the photo above the water." }, image("image3", "Third photo"), text("cta", "Button text", { max: 40 })] },
   { key: "contact", label: "Contact details", item: "Contact details", singleton: true, fields: [
     { name: "phone", label: "Phone", type: "tel" }, { name: "whatsapp", label: "WhatsApp number", type: "tel", hint: "Include the country code, e.g. +960 777 0000" },
     { name: "email", label: "Email", type: "email" }, area("address", "Address", { max: 300 }), text("map", "Map location", { hint: "Place name or address to show on the map" })] },

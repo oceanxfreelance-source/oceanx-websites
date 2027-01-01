@@ -5,8 +5,12 @@ import { templateConfigSchema } from "../src/lib/site/types";
 import { TEMPLATES } from "../src/lib/templates";
 
 const file = process.argv[2];
-if (!file) throw new Error("Usage: npm run catalogue -- db/migrations/<number>_<name>.sql [template-slug…]");
-const only = process.argv.slice(3);
+if (!file) throw new Error("Usage: npm run catalogue -- db/migrations/<number>_<name>.sql [template-slug…] [--update \"What changed\"]");
+// --update "What changed" saves a new version of templates that are already in the database and refreshes their demo websites.
+const at = process.argv.indexOf("--update");
+const changelog = at > 0 ? process.argv[at + 1] : undefined;
+if (at > 0 && !changelog) throw new Error('Say what changed: --update "New homepage"');
+const only = process.argv.slice(3).filter((_, i) => at < 0 || (i + 3 !== at && i + 3 !== at + 1));
 const q = (v: string) => `'${v.replaceAll("'", "''")}'`;
 
 const blocks = TEMPLATES.filter((t) => !only.length || only.includes(t.slug)).map((t) => {
@@ -16,6 +20,20 @@ const blocks = TEMPLATES.filter((t) => !only.length || only.includes(t.slug)).ma
     singletons: Object.fromEntries(Object.entries(t.content.singletons).map(([k, v]) => [k, parse(k, v)])),
     collections: Object.fromEntries(Object.entries(t.content.collections).map(([k, list]) => [k, list.map((v) => parse(k, v))])),
   };
+  if (changelog) return `do $catalogue$
+declare v_template uuid; v_site uuid;
+begin
+  perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  select id into strict v_template from public.templates where slug = ${q(t.slug)};
+  perform public.save_template_version(v_template, ${q(JSON.stringify(config))}::jsonb, ${q(JSON.stringify(content))}::jsonb, ${q(changelog)});
+  -- Only the sample website follows the template. Customer websites keep the design they were created with.
+  select id into v_site from public.websites where slug = ${q(t.demo.slug)} and is_demo and customer_id is null;
+  if v_site is not null then
+    delete from public.website_content where website_id = v_site;
+    perform public.apply_template(v_site, v_template);
+  end if;
+  perform set_config('request.jwt.claims', '', true);
+end $catalogue$;`;
   return `do $catalogue$
 declare v_template uuid; v_site uuid;
 begin

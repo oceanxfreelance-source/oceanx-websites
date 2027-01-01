@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WaterSurface } from "./water";
 import { Pic, str, WhatsAppIcon, whatsappUrl, type Ctx } from "./parts";
 
 /** `chat={false}` leaves WhatsApp to the floating button, for heroes whose buttons sit in the same corner. */
@@ -10,6 +11,15 @@ function Actions({ ctx, className = "", chat = true }: { ctx: Ctx; className?: s
       {wa && <a href={wa} className="btn ghost !hidden sm:!inline-flex"><WhatsAppIcon />WhatsApp</a>}
     </div>
   );
+}
+
+/** "Breathe in. Drop under." becomes one line above the water and one below it. */
+function splitHeadline(text: string): [string, string] {
+  const sentences = text.match(/[^.!?]+[.!?]*\s*/g) ?? [text];
+  if (sentences.length > 1) return [sentences[0].trim(), sentences.slice(1).join("").trim()];
+  const words = text.split(" ");
+  const half = Math.ceil(words.length / 2);
+  return [words.slice(0, half).join(" "), words.slice(half).join(" ")];
 }
 
 export function Hero({ ctx, variant, overlay }: { ctx: Ctx; variant: string; overlay: boolean }) {
@@ -83,6 +93,21 @@ export function Hero({ ctx, variant, overlay }: { ctx: Ctx; variant: string; ove
           </div>
         </section>
       );
+    case "waterline": {
+      const [above, below] = splitHeadline(headline);
+      return (
+        <section className="on-photo waterline">
+          <div className="waterline-stage">
+            <div data-water className="pic air z-[1]"><Pic src={str(hero, "image2") || image} priority sizes="100vw" className="!absolute inset-0" /></div>
+            <div data-water className="pic"><Pic src={image} video={str(hero, "video")} priority sizes="100vw" className="!absolute inset-0 [&_img]:object-[40%_50%]" /></div>
+            <WaterSurface />
+            <div className="waterline-shade z-[2]" />
+            <h1 className="wrap z-[3]"><span className="above rise">{above} </span><span className="below rise">{below}</span></h1>
+            <div className="waterline-foot z-[3]"><div className="wrap rise"><p className="max-w-sm text-lg">{sub}</p><Actions ctx={ctx} chat={false} className="mt-6" /></div></div>
+          </div>
+        </section>
+      );
+    }
     case "poster":
       return (
         <section className={`on-photo relative flex min-h-[94svh] flex-col justify-between pb-10 ${overlay ? "pt-32" : "pt-14"}`}>

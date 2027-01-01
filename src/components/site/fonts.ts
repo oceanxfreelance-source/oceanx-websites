@@ -11,6 +11,8 @@ const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--f-brico
 const syne = Syne({ subsets: ["latin"], variable: "--f-syne", preload: false });
 const unbounded = Unbounded({ subsets: ["latin"], variable: "--f-unbounded", preload: false });
 const archivo = Archivo({ subsets: ["latin"], variable: "--f-archivo", preload: false });
+// The width axis is what makes this the expanded cut; site.css asks for 125%.
+const archivoExpanded = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--f-archivo-expanded", preload: false });
 const barlow = Barlow_Condensed({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--f-barlow-condensed", preload: false });
 const epilogue = Epilogue({ subsets: ["latin"], variable: "--f-epilogue", preload: false });
 const outfit = Outfit({ subsets: ["latin"], variable: "--f-outfit", preload: false });
@@ -22,4 +24,4 @@ const manrope = Manrope({ subsets: ["latin"], variable: "--f-manrope", preload: 
 const franklin = Libre_Franklin({ subsets: ["latin"], variable: "--f-libre-franklin", preload: false });
 const work = Work_Sans({ subsets: ["latin"], variable: "--f-work-sans", preload: false });
 
-export const siteFontVariables = [fraunces, marcellus, cormorant, instrument, newsreader, young, bricolage, syne, unbounded, archivo, barlow, epilogue, outfit, sora, figtree, dmSans, karla, manrope, franklin, work].map((f) => f.variable).join(" ");
+export const siteFontVariables = [fraunces, marcellus, cormorant, instrument, newsreader, young, bricolage, syne, unbounded, archivo, archivoExpanded, barlow, epilogue, outfit, sora, figtree, dmSans, karla, manrope, franklin, work].map((f) => f.variable).join(" ");
