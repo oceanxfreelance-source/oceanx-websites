@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.oceanxwebsites.admin",
+      "sha256_cert_fingerprints": [
+        "AC:8F:AF:86:56:6F:AF:BC:3E:B9:4E:72:17:11:6F:F2:D5:0C:FD:CF:93:72:2C:B5:3F:4C:35:D3:27:7A:7A:E9"
+      ]
+    }
+  }
+]

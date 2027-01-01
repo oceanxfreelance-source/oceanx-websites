@@ -1,0 +1,10 @@
+<!doctype html><!-- Source of the app icon. ?fg = only the letter, ?bg = only the background (Android adaptive icon), ?round = rounded corners. -->
+<style>html,body{margin:0;background:transparent}svg{display:block;width:100vw;height:100vh}</style>
+<svg viewBox="0 0 108 108"></svg>
+<script>
+const o=location.search.slice(1),svg=document.querySelector("svg");let h="";
+if(o!=="fg"){h+=`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#123a6d"/><stop offset="1" stop-color="#0a2547"/></linearGradient><clipPath id="c"><rect width="108" height="108" rx="${o==="round"?24:0}"/></clipPath></defs><g clip-path="url(#c)"><rect width="108" height="108" fill="url(#g)"/>`;
+for(let i=0;i<7;i++){const r=14+i*11;h+=`<path fill="none" stroke="#6fa8e0" stroke-opacity="${.5-i*.045}" stroke-width="1.1" transform="translate(54 54) rotate(-18)" d="M${-r} 0C${-r*1.04} ${-r*.72} ${-r*.38} ${-r*1.1} ${r*.22} ${-r*.95}S${r*1.18} ${-r*.3} ${r*.98} ${r*.42}S${-r*.05} ${r*1.12} ${-r*.5} ${r*.84}S${-r*.97} ${r*.45} ${-r} 0Z"/>`}h+="</g>"}
+if(o!=="bg"){const k=o==="fg"?1:1.3;h+=`<g transform="translate(54 54) scale(${k})" stroke-width="9.5" stroke-linecap="butt" fill="none"><path stroke="#fff" d="M15 -19.5L-15 19.5"/><path stroke="#fff" d="M-15 -19.5L-3.5 -4.55M3.5 4.55L15 19.5"/></g>`}
+svg.innerHTML=h;
+</script>

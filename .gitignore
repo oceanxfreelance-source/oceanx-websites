@@ -42,3 +42,12 @@ next-env.d.ts
 
 !.env.example
 
+
+# apps
+/apps/android/.gradle
+/apps/android/**/build
+/apps/android/local.properties
+/apps/windows/*.exe
+/apps/windows/*.syso
+*.jks
+*.keystore

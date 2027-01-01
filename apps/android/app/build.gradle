@@ -1,0 +1,34 @@
+plugins { id "com.android.application" }
+
+// The signing key is not in the repository. See apps/README.md.
+def keyFile = System.getenv("OCEANX_KEYSTORE")
+
+android {
+    namespace "com.oceanxwebsites.admin"
+    compileSdk 36
+    defaultConfig {
+        applicationId "com.oceanxwebsites.admin"
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        if (keyFile) release {
+            storeFile file(keyFile)
+            storePassword System.getenv("OCEANX_KEYSTORE_PASSWORD")
+            keyAlias "oceanx"
+            keyPassword System.getenv("OCEANX_KEYSTORE_PASSWORD")
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+            if (keyFile) signingConfig signingConfigs.release
+        }
+    }
+}
+
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.8.0" }
