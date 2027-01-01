@@ -51,6 +51,7 @@ Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
 1. Create `src/lib/templates/<name>.ts` (see `dive-excursion.ts`) and add it to `TEMPLATES` in `index.ts`.
 2. Generate its migration: `npm run catalogue -- db/migrations/<number>_<name>.sql <template-slug>`.
+   To change a template that is already in the database, add `--update "What changed"`. It saves a new version and refreshes the demo website.
 
 Websites copy a template when they are created, so later template versions never change existing customers.
 
