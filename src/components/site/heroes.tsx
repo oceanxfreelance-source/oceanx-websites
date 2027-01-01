@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Pic, str, WhatsAppIcon, whatsappUrl, type Ctx } from "./parts";
 
-function Actions({ ctx, className = "" }: { ctx: Ctx; className?: string }) {
-  const wa = whatsappUrl(ctx);
+/** `chat={false}` leaves WhatsApp to the floating button, for heroes whose buttons sit in the same corner. */
+function Actions({ ctx, className = "", chat = true }: { ctx: Ctx; className?: string; chat?: boolean }) {
+  const wa = chat && whatsappUrl(ctx);
   return (
     <div className={`flex flex-wrap gap-3 ${className}`}>
       {ctx.hasPage("contact") && <Link href={ctx.href("contact")} prefetch={false} className="btn">{str(ctx.one("hero"), "cta") || "Get in touch"}</Link>}
@@ -87,7 +88,7 @@ export function Hero({ ctx, variant, overlay }: { ctx: Ctx; variant: string; ove
         <section className={`on-photo relative flex min-h-[94svh] flex-col justify-between pb-10 ${overlay ? "pt-32" : "pt-14"}`}>
           <Pic src={image} priority sizes="100vw" className="!absolute inset-0 max-lg:[&_img]:object-[34%_50%]" /><div className="shade even" />
           <h1 className="huge wrap rise relative">{headline}</h1>
-          <div className="wrap relative flex flex-wrap items-end justify-between gap-8"><p className="max-w-md text-lg">{sub}</p><Actions ctx={ctx} className="[&_.ghost]:!hidden" /></div>
+          <div className="wrap relative flex flex-wrap items-end justify-between gap-8"><p className="max-w-md text-lg">{sub}</p><Actions ctx={ctx} chat={false} /></div>
         </section>
       );
     default:
