@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OceanX Websites
 
-## Getting Started
+Multi-tenant platform for managed business websites. One Next.js app, one Supabase project, many customer websites.
 
-First, run the development server:
+## Status
+
+| Area | State |
+| --- | --- |
+| Database schema, row level security, billing and publishing workflows | Done (`supabase/migrations`) |
+| Website engine, hostname routing, enquiry forms, visit counting | Done |
+| Dive & Excursion template with demo | Done (`/demos/demo-diving`) |
+| OceanX homepage and contact form | Basic version |
+| Sign-in, Super Admin dashboard, customer dashboard, domain and email integrations | Not built yet |
+
+## Run locally
+
+Requires Node 22 and Docker.
 
 ```bash
+npm install
+npx supabase start     # prints the local URL and keys
+cp .env.example .env.local   # paste them in, NEXT_PUBLIC_SITE_URL=http://localhost:3000
+npx supabase db reset  # applies migrations
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`, or the demo on its own address at `http://demo-diving.localhost:3000`.
+Without Supabase keys the demo still renders from code, but enquiries cannot be saved.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How a request finds its website
 
-## Learn More
+`src/proxy.ts` validates the host, then: platform host → OceanX pages; `<slug>.<root domain>` or a verified custom domain → `/sites/<tenant>`, which loads the published website through the `get_public_site` database function. Customer hosts can never reach platform routes.
 
-To learn more about Next.js, take a look at the following resources:
+## Adding a template
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Create `src/lib/templates/<name>.ts` (see `dive-excursion.ts`) and add it to `TEMPLATES` in `index.ts`.
+2. Generate its migration: `npm run catalogue -- supabase/migrations/<timestamp>_<name>.sql <template-slug>`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Websites copy a template when they are created, so later template versions never change existing customers.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Demo photos come from Unsplash under the Unsplash License.

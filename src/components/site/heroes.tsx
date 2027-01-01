@@ -6,7 +6,7 @@ function Actions({ ctx, className = "" }: { ctx: Ctx; className?: string }) {
   return (
     <div className={`flex flex-wrap gap-3 ${className}`}>
       {ctx.hasPage("contact") && <Link href={ctx.href("contact")} prefetch={false} className="btn">{str(ctx.one("hero"), "cta") || "Get in touch"}</Link>}
-      {wa && <a href={wa} className="btn ghost"><WhatsAppIcon />WhatsApp</a>}
+      {wa && <a href={wa} className="btn ghost !hidden sm:!inline-flex"><WhatsAppIcon />WhatsApp</a>}
     </div>
   );
 }
@@ -85,7 +85,7 @@ export function Hero({ ctx, variant, overlay }: { ctx: Ctx; variant: string; ove
     case "poster":
       return (
         <section className={`on-photo relative flex min-h-[94svh] flex-col justify-between pb-10 ${overlay ? "pt-32" : "pt-14"}`}>
-          <Pic src={image} priority sizes="100vw" className="!absolute inset-0" /><div className="shade even" />
+          <Pic src={image} priority sizes="100vw" className="!absolute inset-0 max-lg:[&_img]:object-[34%_50%]" /><div className="shade even" />
           <h1 className="huge wrap rise relative">{headline}</h1>
           <div className="wrap relative flex flex-wrap items-end justify-between gap-8"><p className="max-w-md text-lg">{sub}</p><Actions ctx={ctx} /></div>
         </section>

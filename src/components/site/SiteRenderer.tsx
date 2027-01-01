@@ -11,7 +11,7 @@ import "./site.css";
 function themeStyle(t: Theme): React.CSSProperties {
   const radius = { pill: "999px", square: "0px", soft: "10px", underline: "0px" }[t.button] ?? "0px";
   return {
-    "--base": t.bg, "--bg": t.bg, "--surface": t.surface, "--card": t.surface, "--text": t.text, "--muted": t.muted, "--primary": t.primary, "--on-primary": t.onPrimary,
+    "--base": t.bg, "--bg": t.bg, "--surface": t.surface, "--card": t.surface, "--text": t.text, "--base-text": t.text, "--muted": t.muted, "--base-muted": t.muted, "--primary": t.primary, "--on-primary": t.onPrimary,
     "--accent": t.accent, "--link": t.primary, "--dark": t.dark, "--on-dark": t.onDark, "--r": `${t.radius}px`, "--btn-r": radius,
     "--display": `var(--f-${t.display})`, "--body": `var(--f-${t.body})`, "--hw": t.weight, "--ht": `${t.tracking ?? -0.02}em`, "--hc": t.caps ? "uppercase" : "none", "--hs": t.scale ?? 1,
   } as React.CSSProperties;

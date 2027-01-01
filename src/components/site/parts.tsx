@@ -34,6 +34,8 @@ export function Logo({ ctx, className = "" }: { ctx: Ctx; className?: string }) 
 }
 
 export function whatsappUrl(ctx: Ctx, text?: string) {
+  // Sample websites have no real number, so the button leads to OceanX instead.
+  if (ctx.mode === "demo") return ctx.contactUrl;
   const digits = str(ctx.one("contact"), "whatsapp").replace(/\D/g, "");
   if (digits.length < 7) return "";
   const name = str(ctx.one("business"), "name");

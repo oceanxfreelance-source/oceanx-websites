@@ -112,7 +112,7 @@ export function Items({ ctx, s }: Props) {
   const beside = ["faq", "timeline"].includes(layout);
   return (
     <section data-tone={s.tone ?? "default"} className="section"><div className={`wrap ${beside ? "grid gap-x-16 lg:grid-cols-[2fr_3fr]" : ""}`}>
-      <Heading ctx={ctx} s={s} /><ItemsBody layout={layout} collection={s.collection} items={items} />
+      <Heading ctx={ctx} s={s} className={beside ? "!items-start self-start" : ""} /><ItemsBody layout={layout} collection={s.collection} items={items} />
     </div></section>
   );
 }
@@ -175,7 +175,7 @@ export function Enquiry({ ctx, s }: Props) {
 
 export function Hours({ ctx, s }: Props) {
   if (!rows(ctx.one("hours")).length) return null;
-  return <section data-tone={s.tone ?? "default"} className="section"><div className="wrap grid gap-10 lg:grid-cols-2 lg:gap-20"><div><h2 className="flex items-center gap-4"><Clock className="size-8" aria-hidden />{s.heading || "Opening hours"}</h2><div className="mt-8"><ContactList ctx={ctx} /></div></div><HoursList ctx={ctx} /></div></section>;
+  return <section data-tone={s.tone ?? "default"} className="section"><div className="wrap grid gap-10 lg:grid-cols-2 lg:gap-20"><div><h2 className="flex items-center gap-4"><Clock className="size-8" aria-hidden />{s.heading || "Opening hours"}</h2></div><HoursList ctx={ctx} /></div></section>;
 }
 
 export function MapSection({ ctx, s }: Props) {

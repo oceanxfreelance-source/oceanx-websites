@@ -10,7 +10,7 @@ export const ABOUTS = ["split", "statement", "columns", "overlap"] as const;
 export const LAYOUTS = ["cards", "overlay", "rows", "ledger", "table", "numbered", "timeline", "bento", "scroller", "people", "faq", "stats", "pricing", "quotes", "schedule", "index"] as const;
 export const GALLERIES = ["grid", "masonry", "strip", "mosaic"] as const;
 export const ENQUIRIES = ["split", "card", "band"] as const;
-export const FORM_KINDS = ["general", "reservation", "table", "dive", "surf", "booking", "quote", "viewing", "appointment", "rental", "consultation", "trial", "shoot"] as const;
+export const FORM_KINDS = ["general", "reservation", "table", "dive", "dive_trip", "surf", "booking", "quote", "viewing", "appointment", "rental", "consultation", "trial", "shoot"] as const;
 export const TONES = ["default", "surface", "dark", "primary"] as const;
 export const SECTION_TYPES = ["hero", "page_header", "about", "items", "gallery", "enquiry", "hours", "map", "cta"] as const;
 

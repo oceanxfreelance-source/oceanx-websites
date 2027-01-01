@@ -6,6 +6,8 @@
   --btn: var(--primary); --btn-text: var(--on-primary);
 }
 .site [data-tone] { background: var(--bg); color: var(--text); --line: color-mix(in srgb, var(--text) 16%, transparent); }
+/* Light panels also reset colours inherited from a photo or dark section around them. */
+.site [data-tone="default"], .site [data-tone="surface"] { --bg: var(--base); --text: var(--base-text); --muted: var(--base-muted); --card: var(--surface); --btn: var(--primary); --btn-text: var(--on-primary); --link: var(--primary); color-scheme: light; }
 .site [data-tone="surface"] { --bg: var(--surface); --card: var(--base); }
 .site [data-tone="dark"] { --bg: var(--dark); --text: var(--on-dark); --muted: color-mix(in srgb, var(--on-dark) 74%, var(--dark)); --card: color-mix(in srgb, var(--on-dark) 7%, var(--dark)); --btn: var(--on-dark); --btn-text: var(--dark); --link: var(--on-dark); }
 .site [data-tone="primary"] { --bg: var(--primary); --text: var(--on-primary); --muted: color-mix(in srgb, var(--on-primary) 84%, var(--primary)); --card: color-mix(in srgb, var(--on-primary) 10%, var(--primary)); --btn: var(--on-primary); --btn-text: var(--primary); --link: var(--on-primary); }
@@ -18,6 +20,10 @@
 .site .muted { color: var(--muted); }
 .site .wrap { width: min(100% - 2.5rem, 78rem); margin-inline: auto; }
 .site .section { padding-block: clamp(4rem, 2.5rem + 6vw, 8rem); }
+/* Neighbouring sections on the same background read as one, so they share a single gap. */
+.site .section:not([data-tone]) + .section:not([data-tone]), .site .section[data-tone="default"] + .section[data-tone="default"], .site .section[data-tone="surface"] + .section[data-tone="surface"],
+.site .section[data-tone="dark"] + .section[data-tone="dark"], .site .section[data-tone="primary"] + .section[data-tone="primary"] { padding-top: 0; }
+.site [data-tone="dark"], .site [data-tone="primary"] { color-scheme: dark; }
 .site .r { border-radius: var(--r); overflow: hidden; }
 .site .card { background: var(--card); border-radius: var(--r); overflow: hidden; }
 .site .pic { position: relative; overflow: hidden; background: color-mix(in srgb, var(--primary) 22%, var(--surface)); }

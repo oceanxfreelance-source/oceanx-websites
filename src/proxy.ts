@@ -18,7 +18,7 @@ export async function proxy(request: NextRequest) {
     if (TENANT_API.has(pathname)) return NextResponse.next();
     const tenant = encodeTenant(target);
     const url = request.nextUrl.clone();
-    if (pathname === "/robots.txt" || pathname === "/sitemap.xml") url.pathname = `/site-files/${tenant}${pathname}`;
+    if (pathname === "/robots.txt" || pathname === "/sitemap.xml") url.pathname = `/site-files/${tenant}${pathname.replace(/\.\w+$/, "")}`;
     else if (pathname.startsWith("/api/") || pathname === "/favicon.ico") return new NextResponse(null, { status: 404 });
     else url.pathname = `/sites/${tenant}${pathname === "/" ? "" : pathname}`;
     return NextResponse.rewrite(url);
