@@ -3,7 +3,7 @@
 .site [data-tone="water"] { --bg: transparent; --text: var(--on-dark); --muted: color-mix(in srgb, var(--on-dark) 84%, var(--primary)); --card: color-mix(in srgb, var(--on-dark) 8%, transparent); --btn: var(--on-dark); --btn-text: var(--dark); --link: var(--on-dark); --line: color-mix(in srgb, var(--on-dark) 24%, transparent); color-scheme: dark; }
 .site .descent { position: relative; isolation: isolate; --hold: 0px; background: linear-gradient(var(--w1) var(--hold), var(--w2) 42%, var(--w3) 74%, var(--w4)); }
 /* The banner ends in the first water colour, so the gradient only starts below it. */
-.site .descent:has(> .waterline) { --hold: 186svh; }
+.site .descent:has(> .waterline) { --hold: 151svh; }
 .site .descent:has(> .wave-head) { --hold: 76svh; }
 .site .descent > section { position: relative; }
 .site .snow { position: sticky; top: 0; display: block; width: 100%; height: 100vh; margin-bottom: -100vh; pointer-events: none; }
@@ -17,7 +17,7 @@
 .site .float-header[data-state="shown"] > div { background: color-mix(in srgb, var(--dark) 88%, transparent); backdrop-filter: blur(14px); color: var(--on-dark); --btn: var(--on-dark); --btn-text: var(--dark); --link: var(--on-dark); }
 
 /* Waterline banner */
-.site .waterline { --p: 0; height: 185svh; }
+.site .waterline { --p: 0; height: 150svh; }
 .site .waterline-stage { position: sticky; top: 0; height: 100svh; min-height: 36rem; overflow: hidden; }
 .site .waterline-stage > .pic { position: absolute; inset: 0; }
 .site .waterline-stage > .air { height: 62%; bottom: auto; transform: translateY(calc(var(--p) * -130%)); clip-path: polygon(0 0, 100% 0, 100% 79%, 94% 80.4%, 88% 81.4%, 81% 81.7%, 74% 80.9%, 67% 79.6%, 60% 78.9%, 52% 79.2%, 44% 80.4%, 36% 81.6%, 28% 82%, 21% 81.3%, 14% 80%, 7% 79%, 0 79.2%); }
@@ -88,6 +88,12 @@
 .site .immersed > .pic { position: absolute; inset: 0; z-index: -1; background: none; mask-image: linear-gradient(transparent, #000 26%, #000 72%, transparent); }
 .site .immersed > .pic img { object-position: 50% 100%; }
 .site .immersed > .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--w2) 80%, transparent), transparent 75%); }
+
+/* Photo banners melt into the water instead of cutting it. */
+.site .descent .photo-cta > :is(.pic, .shade) { mask-image: linear-gradient(transparent, #000 30%, #000 72%, transparent); background-color: transparent; }
+
+.site .photo-cta .shade { background: linear-gradient(90deg, rgb(2 18 32 / .8), rgb(2 18 32 / .62) 55%, rgb(2 18 32 / .42)); }
+@media (max-width: 1023px) { .site .photo-cta .shade { background: rgb(2 18 32 / .68); } }
 
 /* Gallery that travels sideways while the page moves */
 .site .drift { overflow-x: auto; scrollbar-width: none; }

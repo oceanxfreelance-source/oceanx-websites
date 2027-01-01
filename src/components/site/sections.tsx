@@ -249,7 +249,7 @@ export function MapSection({ ctx, s }: Props) {
 export function Cta({ ctx, s }: Props) {
   const wa = whatsappUrl(ctx);
   const body = <div className="wrap relative flex flex-wrap items-end justify-between gap-8"><div className="max-w-2xl"><h2>{s.heading || "Talk to us"}</h2>{s.intro && <p className="muted mt-4 text-lg">{s.intro}</p>}</div><div className="flex flex-wrap gap-3">{ctx.hasPage(s.link ?? "contact") && <Link href={ctx.href(s.link ?? "contact")} prefetch={false} className="btn">{s.linkLabel || "Contact us"}</Link>}{wa && <a href={wa} className="btn ghost"><WhatsAppIcon />WhatsApp</a>}</div></div>;
-  return s.image ? <section className="on-photo sink relative py-28 lg:py-44"><Pic src={s.image} className="!absolute inset-0" sizes="100vw" /><div className="shade even" />{body}</section> : <section data-tone={s.tone ?? "primary"} className="section">{body}</section>;
+  return s.image ? <section className="on-photo sink photo-cta relative py-28 lg:py-44"><Pic src={s.image} className="!absolute inset-0" sizes="100vw" /><div className="shade even" />{body}</section> : <section data-tone={s.tone ?? "primary"} className="section">{body}</section>;
 }
 
 export function PageHeader({ s, overlay, title }: { s: SectionSettings; overlay: boolean; title: string }) {

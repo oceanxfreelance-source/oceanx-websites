@@ -3,7 +3,8 @@ import type { TemplateDefinition } from "./index";
 
 /**
  * Dive & Excursion Centre. The homepage is one dive: it opens at the waterline, and the water darkens
- * as the visitor scrolls past the boat trips, the reef, the dive sites at their real depths and the courses.
+ * as the visitor scrolls past the boat trips and the dive sites at their real depths. It stays short on purpose;
+ * courses, packages, photos and the team have their own pages.
  * Pages about time above the water (excursions, contact, about) stay light.
  */
 export const diveExcursion: TemplateDefinition = {
@@ -25,12 +26,8 @@ export const diveExcursion: TemplateDefinition = {
       { slug: "", title: "Home", sections: [
         { type: "hero", variant: "waterline" },
         { type: "items", collection: "excursions", layout: "panels", tone: "water", limit: 5, heading: "Days out on the boat", intro: "No dive card needed. Every trip leaves from our jetty with snorkel gear, water and a guide.", link: "excursions", linkLabel: "All excursions" },
-        { type: "about", variant: "immersed", tone: "water", link: "about", linkLabel: "Meet the team" },
         { type: "items", collection: "dive_sites", layout: "depth-chart", tone: "water", heading: "Pick your depth", intro: "Every site, drawn where we dive it. We choose each morning, once we have seen the current.", link: "diving", linkLabel: "More about diving" },
-        { type: "items", collection: "certifications", layout: "lines", tone: "water", limit: 4, heading: "Learn to go deeper", intro: "Start with one breath in the shallows. Each course takes you further down the line.", link: "courses", linkLabel: "Course details" },
-        { type: "gallery", layout: "drift", tone: "water", heading: "Seen on our trips", link: "gallery", linkLabel: "Open the gallery" },
-        { type: "items", collection: "packages", layout: "plans", tone: "water", heading: "Packages", intro: "Combine dives with time above the water." },
-        { type: "enquiry", variant: "planner", tone: "water", form: "dive_trip", intro: "Choose what you like the look of and tell us when you arrive. We will reply with a plan and a price." },
+        { type: "cta", image: photo("dive4"), heading: "Plan your days on the water", intro: "Tell us when you arrive and what you would like to see. We will reply with a plan and a price.", linkLabel: "Plan a trip" },
       ] },
       { slug: "diving", title: "Diving", sections: [
         { type: "page_header", variant: "wave", image: photo("dive1"), heading: "Diving", intro: "Channels, thilas and sheltered house reefs, in groups of four or fewer." },
