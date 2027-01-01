@@ -10,7 +10,10 @@ Multi-tenant platform for managed business websites. One Next.js app, one Supaba
 | Website engine, hostname routing, enquiry forms, visit counting | Done |
 | Dive & Excursion template with demo | Done (`/demos/demo-diving`) |
 | OceanX homepage and contact form | Basic version |
-| Sign-in, Super Admin dashboard, customer dashboard, domain and email integrations | Not built yet |
+| Sign-in and Super Admin dashboard (`/admin`) | Done |
+| Domain connection through the Vercel API | Built and unit tested; needs `VERCEL_API_TOKEN` |
+| Daily billing check (`/api/cron/billing`) | Done; needs `CRON_SECRET` |
+| Customer dashboard, sending email | Not built yet |
 
 ## Run locally
 
@@ -21,6 +24,7 @@ npm install
 npx supabase start     # prints the local URL and keys
 cp .env.example .env.local   # paste them in, NEXT_PUBLIC_SITE_URL=http://localhost:3000
 npx supabase db reset  # applies migrations
+npm run first-admin -- you@example.com   # once; prints a link to choose a password
 npm run dev
 ```
 

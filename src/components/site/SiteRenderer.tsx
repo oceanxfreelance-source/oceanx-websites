@@ -60,6 +60,8 @@ export function findPage(bundle: SiteBundle, path: string[] | undefined) {
 
 export function SiteRenderer({ bundle, page, basePath = "", mode, contactUrl }: { bundle: SiteBundle; page: SitePage; basePath?: string; mode: Ctx["mode"]; contactUrl: string }) {
   const { site } = bundle;
+  const headerStyle = site.theme.header ?? site.config.header;
+  const footerStyle = site.theme.footer ?? site.config.footer;
   const ctx: Ctx = {
     bundle, basePath, mode, contactUrl,
     one: (collection) => bundle.content.find((c) => c.is_singleton && c.collection === collection)?.data ?? {},
@@ -70,9 +72,9 @@ export function SiteRenderer({ bundle, page, basePath = "", mode, contactUrl }: 
   const first = page.sections[0];
   // The header sits on top of the first section when that section is a full-bleed photo.
   const onPhoto = (first?.type === "hero" && ["full", "centered", "poster"].includes(first.settings.variant ?? "full")) || (first?.type === "page_header" && Boolean(first.settings.image));
-  const overlay = onPhoto && site.config.header !== "contact-bar";
+  const overlay = onPhoto && headerStyle !== "contact-bar";
   const wa = whatsappUrl(ctx);
-  const header = <Header ctx={ctx} variant={HEADERS.includes(site.config.header) ? site.config.header : "solid"} page={page} overlay={overlay} />;
+  const header = <Header ctx={ctx} variant={HEADERS.includes(headerStyle) ? headerStyle : "solid"} page={page} overlay={overlay} />;
 
   return (
     <div className={`site ${siteFontVariables}`} style={themeStyle(site.theme)} data-button={site.theme.button}>
@@ -96,7 +98,7 @@ export function SiteRenderer({ bundle, page, basePath = "", mode, contactUrl }: 
           })}
         </main>
       </div>
-      <Footer ctx={ctx} variant={FOOTERS.includes(site.config.footer) ? site.config.footer : "columns"} />
+      <Footer ctx={ctx} variant={FOOTERS.includes(footerStyle) ? footerStyle : "columns"} />
       {wa && <a href={wa} aria-label="Chat on WhatsApp" className="fixed bottom-5 right-5 z-30 grid size-14 place-items-center rounded-full bg-[#128c4a] text-white shadow-lg shadow-black/25"><WhatsAppIcon className="size-7" /></a>}
       {mode === "live" && <Tracker website={site.id} />}
     </div>

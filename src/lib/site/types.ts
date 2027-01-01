@@ -25,6 +25,9 @@ export const themeSchema = z.object({
   tracking: z.number().min(-0.06).max(0.2).default(-0.02),
   scale: z.number().min(0.7).max(1.5).default(1),
   button: z.enum(["pill", "square", "soft", "underline"]),
+  // Set when a website overrides the header or footer of its template.
+  header: z.enum(HEADERS).optional(),
+  footer: z.enum(FOOTERS).optional(),
 });
 export type Theme = z.infer<typeof themeSchema>;
 

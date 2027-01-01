@@ -25,7 +25,8 @@ export async function proxy(request: NextRequest) {
   }
 
   if (INTERNAL.test(pathname)) return new NextResponse("Not found", { status: 404 });
-  if (!PROTECTED.test(pathname) || !isSupabaseConfigured) return NextResponse.next();
+  if (!PROTECTED.test(pathname)) return NextResponse.next();
+  if (!isSupabaseConfigured) return NextResponse.redirect(new URL("/login", request.url));
 
   // Keep the session fresh. Real authorization happens in every layout, page and server action.
   let response = NextResponse.next({ request });

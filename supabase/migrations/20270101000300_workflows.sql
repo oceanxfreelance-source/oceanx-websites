@@ -106,7 +106,7 @@ declare v_t public.templates; v_ver public.template_versions; v_c public.custome
 begin
   perform public.require_privileged();
   select * into v_t from public.templates where id = p_template;
-  if v_t.id is null or v_t.status <> 'active' then raise exception 'Choose an active template.'; end if;
+  if v_t.id is null or (v_t.status <> 'active' and not (p_customer is null and v_t.status = 'draft')) then raise exception 'Choose an active template.'; end if;
   select * into v_ver from public.template_versions where id = v_t.current_version_id;
   if v_ver.id is null then raise exception 'This template has no saved version.'; end if;
   if p_customer is not null then
@@ -376,6 +376,8 @@ begin
   perform public.require_privileged();
   select * into v_s from public.subscriptions where id = p_subscription;
   if v_s.id is null then raise exception 'Subscription not found.'; end if;
+  if v_s.status in ('cancelled', 'expired') then raise exception 'This subscription has ended. Reactivate it first.'; end if;
+  if p_payment_date > public.business_today() then raise exception 'The payment date cannot be in the future.'; end if;
   insert into public.payments (customer_id, subscription_id, amount, currency, method, reference, payment_date, submitted_by)
   values (v_s.customer_id, p_subscription, p_amount, v_s.currency, p_method, nullif(p_reference, ''), p_payment_date, (select id from public.profiles where id = auth.uid())) returning id into v_id;
   perform public.write_log('payment', v_id, 'payment.recorded', format('Payment of %s %s recorded', v_s.currency, p_amount), v_s.customer_id, v_s.website_id, true);
@@ -671,8 +673,8 @@ begin
     'overdue', (select count(*) from live where status = 'past_due'),
     'outstanding', (select coalesce(sum(price - discount + case when setup_fee_paid then 0 else setup_fee end), 0) from live where currency = v_cur and status in ('pending', 'past_due', 'suspended')),
     'enquiries_new', (select count(*) from public.enquiries where website_id is null and status = 'new'),
-    'requests_open', (select count(*) from public.change_requests where status not in ('completed', 'rejected')),
-    'tickets_open', (select count(*) from public.support_tickets where status not in ('resolved', 'closed')),
+    'requests_open', (select count(*) from public.change_requests where status not in ('completed', 'rejected', 'waiting_for_customer')),
+    'tickets_open', (select count(*) from public.support_tickets where status not in ('resolved', 'closed', 'waiting_for_customer')),
     'monthly', (select jsonb_agg(jsonb_build_object('month', to_char(m, 'YYYY-MM'),
         'revenue', (select coalesce(sum(amount), 0) from public.payments where status = 'verified' and currency = v_cur and date_trunc('month', payment_date) = m),
         'customers', (select count(*) from public.customers where (created_at at time zone 'Indian/Maldives') < m + interval '1 month'),
