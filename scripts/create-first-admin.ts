@@ -1,4 +1,7 @@
-/** Creates the first administrator, or gives an existing one a new password link. Other administrators are added in Settings. */
+/**
+ * Creates the first administrator, or gives an existing one a new password link. Other administrators are added in Settings.
+ * With --reset-code it also forgets their phone, for an administrator who lost both phone and recovery codes.
+ */
 import { createHash, randomBytes } from "node:crypto";
 import { Pool } from "@neondatabase/serverless";
 
@@ -19,6 +22,7 @@ async function main() {
       id = (await db.query("select public.create_login($1) id", [email])).rows[0].id;
       await db.query("update public.profiles set role = 'super_admin' where id = $1", [id]);
     }
+    if (process.argv.includes("--reset-code")) await db.query("select public.remove_two_step($1)", [id]);
     const token = randomBytes(32).toString("base64url");
     await db.query("select public.create_password_link($1, $2)", [id, createHash("sha256").update(token).digest("hex")]);
     await db.query("commit");

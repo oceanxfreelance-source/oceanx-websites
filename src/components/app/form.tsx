@@ -14,7 +14,7 @@ import { slugify } from "@/lib/host";
 import { schemas, type SchemaKey } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
-export type ActionResult = { ok: true; message?: string; redirectTo?: string; link?: string; id?: string } | { ok: false; error: string; fieldErrors?: Record<string, string> };
+export type ActionResult = { ok: true; message?: string; redirectTo?: string; link?: string; id?: string; codes?: string[] } | { ok: false; error: string; fieldErrors?: Record<string, string> };
 export type FormField = {
   name: string; label: string; type?: "text" | "email" | "tel" | "number" | "date" | "url" | "password" | "textarea" | "select" | "checkbox" | "color" | "lines";
   options?: { value: string; label: string }[]; hint?: string; step?: string; wide?: boolean;

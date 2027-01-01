@@ -3,7 +3,7 @@ import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 import { getViewer } from "./auth";
 
-export type ActionResult = { ok: true; message?: string; redirectTo?: string; link?: string; id?: string } | { ok: false; error: string; fieldErrors?: Record<string, string> };
+export type ActionResult = { ok: true; message?: string; redirectTo?: string; link?: string; id?: string; codes?: string[] } | { ok: false; error: string; fieldErrors?: Record<string, string> };
 
 type Viewer = NonNullable<Awaited<ReturnType<typeof getViewer>>>;
 

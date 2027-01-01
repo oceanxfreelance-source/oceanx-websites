@@ -7,10 +7,10 @@ import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescript
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "./form";
 
-type Props = Omit<React.ComponentProps<typeof Button>, "onClick" | "action"> & { action: () => Promise<ActionResult>; confirm?: { title: string; description: string; label?: string }; onDone?: () => void };
+type Props = Omit<React.ComponentProps<typeof Button>, "onClick" | "action"> & { action: () => Promise<ActionResult>; confirm?: { title: string; description: string; label?: string }; onDone?: () => void; /** Shown while a slow action runs. */ busy?: string };
 
 /** Runs a server action, with an optional confirmation step, and reports the outcome. */
-export function ActionButton({ action, confirm, onDone, children, disabled, ...props }: Props) {
+export function ActionButton({ action, confirm, onDone, busy, children, disabled, ...props }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
@@ -26,7 +26,7 @@ export function ActionButton({ action, confirm, onDone, children, disabled, ...p
   });
   return (
     <>
-      <Button type="button" disabled={disabled || pending} onClick={() => (confirm ? setOpen(true) : run())} {...props}>{children}</Button>
+      <Button type="button" disabled={disabled || pending} onClick={() => (confirm ? setOpen(true) : run())} {...props}>{pending && busy ? busy : children}</Button>
       {confirm && <AlertDialog open={open} onOpenChange={setOpen}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{confirm.title}</AlertDialogTitle><AlertDialogDescription>{confirm.description}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={pending}>Keep as is</AlertDialogCancel><Button variant={props.variant === "destructive" ? "destructive" : "default"} disabled={pending} onClick={run}>{pending ? "Working" : confirm.label ?? "Continue"}</Button></AlertDialogFooter></AlertDialogContent></AlertDialog>}
     </>
   );

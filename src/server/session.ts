@@ -15,8 +15,28 @@ async function remember(token: string) {
 
 export async function startSession(user: string) {
   const token = newToken();
-  check(await createServiceClient().rpc("start_session", { p_user: user, p_token_hash: fingerprint(token) }));
+  const waiting = check(await createServiceClient().rpc("start_session", { p_user: user, p_token_hash: fingerprint(token) }));
   await remember(token);
+  return { needsCode: waiting === true };
+}
+
+/** Fingerprint of the current cookie, for changes that sign out every other device. */
+export async function currentSession() {
+  return fingerprint((await cookies()).get(SESSION_COOKIE)?.value ?? "");
+}
+
+/** Who has given the right password or link but still has to enter a code. */
+export async function readWaiting() {
+  if (!(await cookies()).has(SESSION_COOKIE)) return null;
+  return check(await createServiceClient().rpc("waiting_session", { p_token_hash: await currentSession() })) as string | null;
+}
+
+/** Completes a waiting session with a code and replaces the cookie. */
+export async function finishSession(code: { step: number | null; hash: string | null }) {
+  const token = newToken();
+  const ok = check(await createServiceClient().rpc("finish_session", { p_token_hash: await currentSession(), p_new_hash: fingerprint(token), p_step: code.step, p_code_hash: code.hash }));
+  if (ok === true) await remember(token);
+  return ok === true;
 }
 
 /** The person behind the current cookie, looked up in the database on every request. */

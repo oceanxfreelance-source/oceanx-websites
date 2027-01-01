@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ActionResult } from "./form";
 
-type Field = { name: string; label: string; type: string; autoComplete?: string };
+type Field = { name: string; label: string; type: string; autoComplete?: string; inputMode?: "text" | "numeric" };
 export function AuthForm({ action, fields, submit, hidden }: { action: (state: unknown, form: FormData) => Promise<ActionResult>; fields: Field[]; submit: string; hidden?: Record<string, string> }) {
   const [state, run, pending] = useActionState<ActionResult | null, FormData>(action, null);
   return (

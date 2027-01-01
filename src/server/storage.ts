@@ -13,9 +13,10 @@ function client() {
   return new AwsClient({ accessKeyId, secretAccessKey, service: "s3", region: /\.storage\.[^.]+\.([a-z0-9-]+)\.aws\./.exec(STORAGE_URL)?.[1] });
 }
 
-async function presign(method: "GET" | "PUT", bucket: string, path: string, seconds: number, headers: Record<string, string> = {}) {
+async function presign(method: "GET" | "PUT", bucket: string, path: string, seconds: number, headers: Record<string, string> = {}, query: Record<string, string> = {}) {
   const url = new URL(address(bucket, path));
   url.searchParams.set("X-Amz-Expires", String(seconds));
+  for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
   return (await client().sign(url, { method, headers, aws: { signQuery: true, allHeaders: true } })).url;
 }
 
@@ -49,6 +50,36 @@ export async function removeUnfinished() {
   await Promise.all(list.map((f) => removeFile(f.bucket, f.name).catch((e) => console.error("[storage]", e))));
   return list.length;
 }
+
+/** Copies for the backup live in a private bucket of their own, under files/<bucket>/<name>. */
+export const BACKUPS = "backups";
+const copyPath = (bucket: string, name: string) => `files/${bucket}/${name}`;
+
+async function expectOk(response: Response, what: string) {
+  if (!response.ok) throw new Error(`${what} failed: ${response.status}`);
+  return response;
+}
+
+/** Copies one uploaded file inside the storage, without downloading it, and checks that it arrived whole. */
+export async function copyToBackup(bucket: string, name: string, size: number) {
+  const target = address(BACKUPS, copyPath(bucket, name));
+  await expectOk(await client().fetch(target, { method: "PUT", headers: { "x-amz-copy-source": `/${bucket}/${name}` } }), "Backup copy");
+  const head = await expectOk(await client().fetch(target, { method: "HEAD", cache: "no-store" }), "Backup check");
+  if (Number(head.headers.get("content-length")) !== size) throw new Error("Backup copy has the wrong size");
+}
+
+export async function saveBackupFile(path: string, body: Uint8Array<ArrayBuffer>) {
+  await expectOk(await client().fetch(address(BACKUPS, path), { method: "PUT", body, headers: { "content-type": "application/gzip" } }), "Saving the backup");
+  return Buffer.from(await (await expectOk(await client().fetch(address(BACKUPS, path), { cache: "no-store" }), "Reading the backup")).arrayBuffer());
+}
+
+export async function deleteBackupFile(file: { path: string } | { bucket: string; name: string }) {
+  const response = await client().fetch(address(BACKUPS, "path" in file ? file.path : copyPath(file.bucket, file.name)), { method: "DELETE" });
+  if (response.status !== 404) await expectOk(response, "Removing an old backup");
+}
+
+/** Five-minute link to one backup. Only call for an administrator. */
+export const backupUrl = (path: string) => presign("GET", BACKUPS, path, 300, {}, { "response-content-disposition": `attachment; filename="oceanx-${path.split("/").pop()}"` });
 
 /** Five-minute link to a private file, only for someone the database lets see it. */
 export async function privateFileUrl(db: Db, bucket: "payment-receipts" | "support-attachments", path: string) {

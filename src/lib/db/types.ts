@@ -215,6 +215,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"backups": {
+                  Row: {
+                    "created_at": string,"files_saved": number,"files_waiting": number,"id": string,"path": string,"records": number,"size_bytes": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"files_saved": number,"files_waiting": number,"id"?: string,"path": string,"records": number,"size_bytes": number
+                  }
+                  Update: {
+                    "created_at"?: string,"files_saved"?: number,"files_waiting"?: number,"id"?: string,"path"?: string,"records"?: number,"size_bytes"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"rate_limits": {
                   Row: {
                     "hits": number,"key": string,"window_start": string
@@ -527,10 +541,55 @@ isOneToOne: false
 { Args: { "p_user": string }; Returns: string | null
                            },
 "start_session":
-{ Args: { "p_token_hash": string,"p_user": string }; Returns: undefined
+{ Args: { "p_token_hash": string,"p_user": string }; Returns: boolean
+                           },
+"waiting_session":
+{ Args: { "p_token_hash": string }; Returns: string | null
+                           },
+"begin_two_step":
+{ Args: { "p_secret": string,"p_user": string }; Returns: string | null
+                           },
+"two_step_secret":
+{ Args: { "p_user": string }; Returns: string | null
+                           },
+"set_recovery_codes":
+{ Args: { "p_codes": string[],"p_user": string }; Returns: undefined
+                           },
+"enable_two_step":
+{ Args: { "p_codes": string[],"p_secret": string,"p_session_hash": string,"p_step": number,"p_user": string }; Returns: boolean
+                           },
+"take_code":
+{ Args: { "p_code_hash": string | null,"p_step": number | null,"p_user": string }; Returns: boolean
+                           },
+"finish_session":
+{ Args: { "p_code_hash": string | null,"p_new_hash": string,"p_step": number | null,"p_token_hash": string }; Returns: boolean
+                           },
+"recovery_codes_left":
+{ Args: { "p_user": string }; Returns: number
+                           },
+"remove_two_step":
+{ Args: { "p_keep_session"?: string,"p_user": string }; Returns: undefined
+                           },
+"export_backup":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"files_to_copy":
+{ Args: Record<PropertyKey, never>; Returns: { "bucket": string,"name": string,"size_bytes": number }[]
+                           },
+"file_copied":
+{ Args: { "p_bucket": string,"p_name": string }; Returns: undefined
+                           },
+"expired_copies":
+{ Args: Record<PropertyKey, never>; Returns: { "bucket": string,"name": string }[]
+                           },
+"forget_copy":
+{ Args: { "p_bucket": string,"p_name": string }; Returns: undefined
+                           },
+"copies_count":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "session_profile":
-{ Args: { "p_token_hash": string }; Returns: { "id": string,"email": string,"full_name": string,"phone": string | null,"role": Database["public"]["Enums"]["user_role"],"is_active": boolean,"can_set_password": boolean }[]
+{ Args: { "p_token_hash": string }; Returns: { "id": string,"email": string,"full_name": string,"phone": string | null,"role": Database["public"]["Enums"]["user_role"],"is_active": boolean,"can_set_password": boolean,"has_two_step": boolean }[]
                            },
 "end_session":
 { Args: { "p_token_hash": string }; Returns: undefined

@@ -7,6 +7,8 @@ import { readSession } from "./session";
 /** The session is checked on every request; the role always comes from the database. */
 export const getViewer = cache(async () => {
   const profile = await readSession();
+  // Administrators can reach everything, so nothing opens for them until the second step is on.
+  if (profile?.role === "super_admin" && profile.is_active && !profile.has_two_step) redirect("/sign-in-code/setup");
   return profile ? { db: createUserClient(profile.id), profile } : null;
 });
 

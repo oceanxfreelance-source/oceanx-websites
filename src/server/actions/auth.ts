@@ -7,6 +7,7 @@ import { isDatabaseConfigured } from "@/lib/env";
 import { checkPassword, hashPassword } from "../password";
 import { allowRequest, visitorKey } from "../rate-limit";
 import { asVisitor, check, UserError } from "../result";
+import { safeNext } from "@/lib/next-path";
 import { endSession, openPasswordLink, readSession, savePassword, startSession } from "../session";
 
 const credentials = z.object({ email: z.string().trim().toLowerCase().max(200), password: z.string().min(1).max(200), next: z.string().optional() });
@@ -18,9 +19,9 @@ export async function signIn(_: unknown, form: FormData) {
     if (!(await allowRequest("login", await visitorKey(), 10, 600)) || !(await allowRequest("login-email", v.email, 10, 600))) throw new UserError("Too many attempts. Wait ten minutes and try again.");
     const login = check(await createServiceClient().rpc("find_login", { p_email: v.email }))[0];
     if (!(await checkPassword(v.password, login?.password_hash)) || !login) throw new UserError("The email or password is not correct.");
-    await startSession(login.id);
-    // Only same-site paths are followed after signing in.
-    redirect(v.next && /^\/(admin|dashboard)(\/[\w/-]*)?$/.test(v.next) ? v.next : "/admin/dashboard");
+    const { needsCode } = await startSession(login.id);
+    const next = safeNext(v.next);
+    redirect(needsCode ? `/sign-in-code?next=${encodeURIComponent(next)}` : next);
   });
 }
 
