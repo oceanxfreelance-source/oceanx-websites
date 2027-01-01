@@ -93,7 +93,7 @@
 .site .descent .photo-cta > :is(.pic, .shade) { mask-image: linear-gradient(transparent, #000 30%, #000 72%, transparent); background-color: transparent; }
 
 .site .photo-cta .shade { background: linear-gradient(90deg, rgb(2 18 32 / .8), rgb(2 18 32 / .62) 55%, rgb(2 18 32 / .42)); }
-@media (max-width: 1023px) { .site .photo-cta .shade { background: rgb(2 18 32 / .68); } }
+@media (max-width: 1023px) { .site .photo-cta .shade { background: linear-gradient(rgb(2 18 32 / .7), rgb(2 18 32 / .6)); } }
 
 /* Gallery that travels sideways while the page moves */
 .site .drift { overflow-x: auto; scrollbar-width: none; }
