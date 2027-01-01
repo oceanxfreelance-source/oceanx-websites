@@ -1,7 +1,8 @@
 import Image from "next/image";
-import { safeUrl, type ContentData } from "@/lib/site/collections";
+import { safeUrl, videoSource, type ContentData } from "@/lib/site/collections";
 import type { SiteBundle } from "@/lib/site/types";
 import { SUPABASE_URL } from "@/lib/env";
+import { BackgroundVideo } from "./client";
 
 export type Ctx = {
   bundle: SiteBundle;
@@ -20,9 +21,10 @@ export const rows = (data: ContentData, key = "features") => (Array.isArray(data
 const canOptimize = (src: string) => src.startsWith("https://images.unsplash.com/") || (SUPABASE_URL !== "" && src.startsWith(`${SUPABASE_URL}/storage/v1/object/public/`));
 
 /** Cover image that fills its box; a tinted block stands in while no photo has been added. */
-export function Pic({ src, alt = "", className = "", sizes = "(min-width: 1024px) 50vw, 100vw", priority = false }: { src?: string; alt?: string; className?: string; sizes?: string; priority?: boolean }) {
+export function Pic({ src, alt = "", className = "", sizes = "(min-width: 1024px) 50vw, 100vw", priority = false, video }: { src?: string; alt?: string; className?: string; sizes?: string; priority?: boolean; video?: string }) {
   const url = safeUrl(src);
-  return <div className={`pic ${className}`}>{url && <Image src={url} alt={alt} fill sizes={sizes} preload={priority} unoptimized={!canOptimize(url)} />}</div>;
+  const clip = videoSource(video);
+  return <div className={`pic ${className}`}>{url && <Image src={url} alt={alt} fill sizes={sizes} preload={priority} unoptimized={!canOptimize(url)} />}{clip?.kind === "file" && <BackgroundVideo src={clip.url} />}</div>;
 }
 
 export function Logo({ ctx, className = "" }: { ctx: Ctx; className?: string }) {

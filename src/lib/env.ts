@@ -21,6 +21,15 @@ export function platformSiteUrl(slug: string) {
   return url.origin;
 }
 
+/** Public address of a website: its own domain, then its OceanX subdomain, then a path that works without any domain. */
+export function websiteUrl(site: { slug: string; is_demo: boolean }, hostname?: string | null) {
+  if (hostname) return `https://${hostname}`;
+  if (WILDCARD_ENABLED) return platformSiteUrl(site.slug);
+  return `${SITE_URL}/${site.is_demo ? "demos" : "w"}/${site.slug}`;
+}
+/** Where the owner of a website signs in to edit it. */
+export const ownerUrl = (slug: string) => `${SITE_URL}/dashboard/${slug}`;
+
 export function demoUrl(slug: string) {
   return WILDCARD_ENABLED ? platformSiteUrl(slug) : `/demos/${slug}`;
 }

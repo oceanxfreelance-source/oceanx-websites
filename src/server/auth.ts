@@ -25,6 +25,6 @@ export const requireCustomer = cache(async () => {
   if (viewer.profile.role === "super_admin" && viewer.profile.is_active) redirect("/admin/dashboard");
   const { data: customer } = await viewer.supabase.from("customers").select("*").maybeSingle();
   if (!customer) redirect("/account-unavailable");
-  const { data: websites } = await viewer.supabase.from("websites").select("*").order("created_at");
-  return { ...viewer, customer, websites: websites ?? [], website: websites?.[0] ?? null };
+  const { data: websites } = await viewer.supabase.from("websites").select("*, domains(hostname, is_primary, status)").neq("status", "archived").order("created_at");
+  return { ...viewer, customer, websites: websites ?? [] };
 });

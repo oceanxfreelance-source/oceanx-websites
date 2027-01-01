@@ -4,14 +4,18 @@ import { z } from "zod";
  * Content model shared by the editor, the validators and the public renderer.
  * A collection is either a singleton (one record) or a list of items.
  */
-export type FieldType = "text" | "textarea" | "list" | "image" | "url" | "tel" | "email";
-export type Field = { name: string; label: string; type: FieldType; hint?: string; required?: boolean; max?: number };
+export type FieldType = "text" | "textarea" | "list" | "image" | "video" | "url" | "tel" | "email";
+export type Field = { name: string; label: string; type: FieldType; hint?: string; required?: boolean; max?: number;
+  /** Videos only: also accept a YouTube link. */
+  youtube?: boolean };
 export type Collection = {
   key: string;
   label: string;
   item: string;
   singleton?: boolean;
   fields: Field[];
+  /** At least one of these fields must be filled in. */
+  anyOf?: string[];
   /** Field names rendered as a compact fact list ("Depth 5–30 m"). */
   specs?: string[];
 };
@@ -33,6 +37,7 @@ export const COLLECTIONS: Collection[] = [
     area("about", "About the business", { hint: "Leave a blank line between paragraphs." }), image("about_image", "About photo")] },
   { key: "hero", label: "Homepage banner", item: "Homepage banner", singleton: true, fields: [
     text("headline", "Headline", { required: true, max: 120 }), area("subheadline", "Supporting text", { max: 320 }), image("image", "Main photo"),
+    { name: "video", label: "Background video", type: "video", hint: "Optional. A short clip that plays without sound instead of the main photo. Up to 15 MB." },
     image("image2", "Second photo"), image("image3", "Third photo"), text("cta", "Button text", { max: 40 })] },
   { key: "contact", label: "Contact details", item: "Contact details", singleton: true, fields: [
     { name: "phone", label: "Phone", type: "tel" }, { name: "whatsapp", label: "WhatsApp number", type: "tel", hint: "Include the country code, e.g. +960 777 0000" },
@@ -44,7 +49,7 @@ export const COLLECTIONS: Collection[] = [
 
   items("services", "Services", "service", [title(), desc, price, image()]),
   items("packages", "Packages", "package", [title(), desc, price, text("duration", "Duration"), features(), image()], ["duration"]),
-  items("gallery", "Gallery", "photo", [{ ...image(), required: true }, text("title", "Caption")]),
+  { ...items("gallery", "Gallery", "photo or video", [image(), { name: "video", label: "Video", type: "video", youtube: true, hint: "Upload a video up to 50 MB, or paste a YouTube link. The photo above becomes its cover." }, text("title", "Caption")]), anyOf: ["image", "video"] },
   items("team", "Team", "person", [title(), text("role", "Role"), desc, image()], []),
   items("stats", "Key facts", "fact", [title("Figure"), text("description", "Label", { required: true })]),
   items("faq", "Questions and answers", "question", [title("Question"), { ...desc, label: "Answer", required: true }]),
@@ -95,6 +100,18 @@ export function safeUrl(value: unknown): string {
   }
 }
 
+export type VideoSource = { kind: "file"; url: string } | { kind: "youtube"; id: string };
+/** Understands uploaded MP4 or WebM files and ordinary YouTube links. Anything else is refused. */
+export function videoSource(value: unknown): VideoSource | null {
+  const href = safeUrl(value);
+  if (!href) return null;
+  const url = new URL(href);
+  const host = url.hostname.replace(/^(www|m)\./, "");
+  const id = host === "youtu.be" ? url.pathname.slice(1) : host === "youtube.com" ? url.searchParams.get("v") ?? /^\/(?:shorts|embed|live)\/([^/]+)/.exec(url.pathname)?.[1] : undefined;
+  if (id) return /^[\w-]{11}$/.test(id) ? { kind: "youtube", id } : null;
+  return /\.(mp4|webm)$/i.test(url.pathname) ? { kind: "file", url: href } : null;
+}
+
 const optional = (schema: z.ZodType<string>) => z.union([z.literal(""), schema]).default("");
 
 function fieldSchema(field: Field) {
@@ -107,6 +124,8 @@ function fieldSchema(field: Field) {
       const url = z.string().trim().max(1000).refine((v) => safeUrl(v) !== "", "Enter a full link starting with https://");
       return field.required ? url : optional(url);
     }
+    case "video":
+      return optional(z.string().trim().max(1000).refine((v) => { const s = videoSource(v); return s !== null && (field.youtube || s.kind === "file"); }, field.youtube ? "Upload a video or paste a YouTube link" : "Upload a video, or paste a link ending in .mp4"));
     case "email":
       return optional(z.email("Enter a valid email address").max(200));
     case "tel":
@@ -119,5 +138,6 @@ function fieldSchema(field: Field) {
 }
 
 export function contentSchema(collection: Collection) {
-  return z.object(Object.fromEntries(collection.fields.map((f) => [f.name, fieldSchema(f)])));
+  return z.object(Object.fromEntries(collection.fields.map((f) => [f.name, fieldSchema(f)])))
+    .refine((data) => !collection.anyOf || collection.anyOf.some((name) => data[name]), { path: [collection.anyOf?.[0] ?? "form"], message: `Add a ${collection.item}` });
 }

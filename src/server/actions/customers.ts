@@ -52,6 +52,26 @@ async function passwordLink(email: string) {
   return `${SITE_URL}/auth/confirm?token=${data.properties.hashed_token}`;
 }
 
+/** Creates the owner's login when there is none yet, and returns a fresh link for choosing a password. */
+export async function customerAccess(id: string) {
+  return asAdmin(async ({ supabase }) => {
+    if (!process.env.SUPABASE_SERVICE_ROLE_KEY) throw new UserError("Logins cannot be created until the private Supabase key is added in Vercel.");
+    const c = check(await supabase.from("customers").select("email, full_name, profile_id, status, profiles(email)").eq("id", uuid.parse(id)).single());
+    if (c.status !== "active") throw new UserError("This account is suspended. Restore it first.");
+    if (c.profile_id) return { ok: true, link: await passwordLink(c.profiles!.email) };
+    const existing = check(await supabase.from("profiles").select("id, role").eq("email", c.email.toLowerCase()).limit(1))[0];
+    if (existing?.role === "super_admin") throw new UserError("This email belongs to an administrator. Give the customer a different email address first.");
+    let profile = existing?.id;
+    if (!profile) {
+      const { data, error } = await createServiceClient().auth.admin.createUser({ email: c.email, email_confirm: true, user_metadata: { full_name: c.full_name } });
+      if (error) throw new UserError("A login could not be created for this customer's email address.");
+      profile = data.user.id;
+    }
+    check(await supabase.rpc("link_customer_profile", { p_customer: id, p_profile: profile }));
+    return { ok: true, link: await passwordLink(c.email) };
+  });
+}
+
 export async function addAdministrator(input: unknown) {
   return asAdmin(async ({ supabase }) => {
     const v = schemas.admin.parse(input);

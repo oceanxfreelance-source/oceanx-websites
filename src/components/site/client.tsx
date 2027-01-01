@@ -1,8 +1,9 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { Menu, Pause, Play, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import type { VideoSource } from "@/lib/site/collections";
 import { FORMS, type FormKind } from "@/lib/site/forms";
 
 export function MobileMenu({ links, children }: { links: { href: string; label: string }[]; children?: React.ReactNode }) {
@@ -22,10 +23,10 @@ export function MobileMenu({ links, children }: { links: { href: string; label: 
 }
 
 /** Counts visits and contact clicks without cookies or personal data. */
-export function Tracker({ website }: { website: string }) {
+export function Tracker({ website, slug }: { website: string; slug: string }) {
   useEffect(() => {
-    const send = (event: string) => navigator.sendBeacon("/api/site/track", JSON.stringify({ website, event }));
-    const key = "visit-counted";
+    const send = (event: string) => navigator.sendBeacon(`/api/site/track?site=${slug}`, JSON.stringify({ website, event }));
+    const key = `visit-counted-${slug}`;
     if (!sessionStorage.getItem(key)) {
       sessionStorage.setItem(key, "1");
       send("visit");
@@ -38,11 +39,11 @@ export function Tracker({ website }: { website: string }) {
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
-  }, [website]);
+  }, [website, slug]);
   return null;
 }
 
-export function EnquiryForm({ website, kind, live, contactUrl }: { website: string; kind: FormKind; live: boolean; contactUrl: string }) {
+export function EnquiryForm({ website, slug, kind, live, contactUrl }: { website: string; slug: string; kind: FormKind; live: boolean; contactUrl: string }) {
   const form = FORMS[kind];
   const id = useId();
   const [state, setState] = useState<{ status: "idle" | "sending" | "sent" | "sample" | "error"; message?: string }>({ status: "idle" });
@@ -55,7 +56,7 @@ export function EnquiryForm({ website, kind, live, contactUrl }: { website: stri
     const { name, email, phone, message, company_url, ...details } = values;
     setState({ status: "sending" });
     try {
-      const response = await fetch("/api/site/enquiry", {
+      const response = await fetch(`/api/site/enquiry?site=${slug}`, {
         method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ website, kind, name, email, phone, message, company_url, details }),
       });
@@ -85,5 +86,35 @@ export function EnquiryForm({ website, kind, live, contactUrl }: { website: stri
       {state.status === "error" && <p role="alert" className="sm:col-span-2">{state.message}</p>}
       <div className="sm:col-span-2"><button className="btn w-full sm:w-auto" disabled={state.status === "sending"}>{state.status === "sending" ? "Sending" : form.submit}</button></div>
     </form>
+  );
+}
+
+/** Silent looping clip over the main photo. Stays on the photo for people who limit motion or data. */
+export function BackgroundVideo({ src }: { src: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (!saving && !matchMedia("(prefers-reduced-motion: reduce)").matches) ref.current?.play().catch(() => {});
+  }, []);
+  const toggle = () => { const v = ref.current; if (v) void (v.paused ? v.play().catch(() => {}) : v.pause()); };
+  return (
+    <>
+      <video ref={ref} src={src} muted loop playsInline preload="none" aria-hidden tabIndex={-1} onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ${playing ? "" : "opacity-0"}`} />
+      <button type="button" onClick={toggle} aria-label={playing ? "Pause background video" : "Play background video"} className="absolute bottom-24 right-6 z-10 grid size-11 place-items-center rounded-full bg-black/45 text-white">{playing ? <Pause className="size-5" /> : <Play className="size-5" />}</button>
+    </>
+  );
+}
+
+/** Nothing is fetched from the video host until the visitor presses play. */
+export function VideoTile({ source, title, children }: { source: VideoSource; title: string; children?: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  if (open && source.kind === "youtube") return <iframe src={`https://www.youtube-nocookie.com/embed/${source.id}?autoplay=1&rel=0`} title={title || "Video"} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen className="r size-full border-0 bg-black" />;
+  if (open && source.kind === "file") return <video src={source.url} controls autoPlay playsInline aria-label={title || "Video"} className="r size-full bg-black object-contain" />;
+  return (
+    <button type="button" onClick={() => setOpen(true)} aria-label={`Play video${title ? `: ${title}` : ""}`} className="relative block size-full cursor-pointer">
+      {children ?? (source.kind === "file" && <video src={`${source.url}#t=0.1`} muted playsInline preload="metadata" aria-hidden tabIndex={-1} className="r size-full object-cover" />)}
+      <span className="absolute inset-0 grid place-items-center"><span className="grid size-16 place-items-center rounded-full bg-black/60 text-white"><Play className="ml-1 size-7" fill="currentColor" /></span></span>
+    </button>
   );
 }

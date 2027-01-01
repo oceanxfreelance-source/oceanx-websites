@@ -100,7 +100,7 @@ export function SiteRenderer({ bundle, page, basePath = "", mode, contactUrl }: 
       </div>
       <Footer ctx={ctx} variant={FOOTERS.includes(footerStyle) ? footerStyle : "columns"} />
       {wa && <a href={wa} aria-label="Chat on WhatsApp" className="fixed bottom-5 right-5 z-30 grid size-14 place-items-center rounded-full bg-[#128c4a] text-white shadow-lg shadow-black/25"><WhatsAppIcon className="size-7" /></a>}
-      {mode === "live" && <Tracker website={site.id} />}
+      {mode === "live" && <Tracker website={site.id} slug={site.slug} />}
     </div>
   );
 }

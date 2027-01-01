@@ -556,6 +556,9 @@ isOneToOne: false
 "can_edit_content":
 { Args: { "p_collection": string,"p_website": string }; Returns: boolean
                            },
+"can_upload_object":
+{ Args: { "p_bucket": string,"p_name": string }; Returns: boolean
+                           },
 "change_subscription":
 { Args: { "p_action": string,"p_subscription": string }; Returns: undefined
                            },

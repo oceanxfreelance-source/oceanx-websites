@@ -13,7 +13,8 @@ Multi-tenant platform for managed business websites. One Next.js app, one Supaba
 | Sign-in and Super Admin dashboard (`/admin`) | Done |
 | Domain connection through the Vercel API | Built and unit tested; needs `VERCEL_API_TOKEN` |
 | Daily billing check (`/api/cron/billing`) | Done; needs `CRON_SECRET` |
-| Customer dashboard, sending email | Not built yet |
+| Owner dashboard (`/dashboard/<website>`): edit text, photos and videos, preview, publish, read messages | Done |
+| Owner requests, tickets and payment slips; sending email | Not built yet |
 
 ## Run locally
 
@@ -35,7 +36,7 @@ Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
 ## How a request finds its website
 
-`src/proxy.ts` validates the host, then: platform host → OceanX pages; `<slug>.<root domain>` or a verified custom domain → `/sites/<tenant>`, which loads the published website through the `get_public_site` database function. Customer hosts can never reach platform routes.
+`src/proxy.ts` validates the host, then: platform host → OceanX pages; `<slug>.<root domain>` or a verified custom domain → `/sites/<tenant>`, which loads the published website through the `get_public_site` database function. Customer hosts can never reach platform routes, except that `/admin` on a customer host redirects to the owner's sign-in. Until a website has its own address it is served at `/w/<slug>`.
 
 ## Adding a template
 

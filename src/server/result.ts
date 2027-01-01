@@ -19,6 +19,7 @@ export function check<T>(result: { data: T; error: { message: string; code?: str
     if (code === "23505") throw new UserError("That value is already in use. Choose a different one.");
     if (code === "23503") throw new UserError("This record is still linked to other records, so it cannot be removed.");
     if (code === "23514") throw new UserError("One of the values is not valid.");
+    if (code === "PGRST116") throw new UserError("That item no longer exists, or you do not have permission to change it.");
     throw new Error(`${code}: ${message}`);
   }
   return result.data as NonNullable<T>;

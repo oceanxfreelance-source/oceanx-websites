@@ -1,9 +1,9 @@
 import { ArrowRight, Check, Clock, Mail, MapPin, Phone, Plus } from "lucide-react";
 import Link from "next/link";
-import { COLLECTION_MAP, safeUrl, type ContentData } from "@/lib/site/collections";
+import { COLLECTION_MAP, safeUrl, videoSource, type ContentData } from "@/lib/site/collections";
 import { FORMS, type FormKind } from "@/lib/site/forms";
 import type { SectionSettings } from "@/lib/site/types";
-import { EnquiryForm } from "./client";
+import { EnquiryForm, VideoTile } from "./client";
 import { Pic, rows, str, WhatsAppIcon, whatsappUrl, type Ctx } from "./parts";
 
 type Props = { ctx: Ctx; s: SectionSettings };
@@ -131,10 +131,16 @@ export function About({ ctx, s }: Props) {
 }
 
 export function Gallery({ ctx, s }: Props) {
-  const all = ctx.list("gallery").filter((g) => safeUrl(str(g.data, "image")));
+  const all = ctx.list("gallery").filter((g) => safeUrl(str(g.data, "image")) || videoSource(g.data.video));
   const items = s.limit ? all.slice(0, s.limit) : all;
   if (!items.length) return null;
-  const figure = (item: Item, className: string, sizes?: string) => <figure key={item.id} className={`zoom group relative ${className}`}><Pic src={str(item.data, "image")} alt={str(item.data, "title")} className="r size-full" sizes={sizes} />{str(item.data, "title") && <figcaption className="sr-only">{str(item.data, "title")}</figcaption>}</figure>;
+  const figure = (item: Item, className: string, sizes?: string) => {
+    const caption = str(item.data, "title");
+    const source = videoSource(item.data.video);
+    const cover = safeUrl(str(item.data, "image")) || (source?.kind === "youtube" ? `https://i.ytimg.com/vi/${source.id}/hqdefault.jpg` : "");
+    const pic = cover && <Pic src={cover} alt={source ? "" : caption} className="r size-full" sizes={sizes} />;
+    return <figure key={item.id} className={`zoom group relative ${className}`}>{source ? <VideoTile source={source} title={caption}>{pic || undefined}</VideoTile> : pic}{caption && <figcaption className="sr-only">{caption}</figcaption>}</figure>;
+  };
   let body: React.ReactNode;
   if (s.layout === "strip") body = <div className="scroller !auto-cols-[min(84vw,38rem)]" tabIndex={0} aria-label="Photo gallery">{items.map((g) => figure(g, "aspect-[3/2]", "38rem"))}</div>;
   else if (s.layout === "masonry") body = <div className="gap-4 sm:columns-2 lg:columns-3">{items.map((g, i) => figure(g, `mb-4 break-inside-avoid ${["aspect-[3/4]", "aspect-[4/3]", "aspect-square"][i % 3]}`, "(min-width: 1024px) 33vw, 100vw"))}</div>;
@@ -166,7 +172,7 @@ function HoursList({ ctx }: { ctx: Ctx }) {
 
 export function Enquiry({ ctx, s }: Props) {
   const kind: FormKind = s.form ?? "general";
-  const form = <EnquiryForm website={ctx.bundle.site.id} kind={kind} live={ctx.mode === "live"} contactUrl={ctx.contactUrl} />;
+  const form = <EnquiryForm website={ctx.bundle.site.id} slug={ctx.bundle.site.slug} kind={kind} live={ctx.mode === "live"} contactUrl={ctx.contactUrl} />;
   const heading = s.heading || FORMS[kind].title;
   if (s.variant === "card") return <section data-tone={s.tone ?? "surface"} className="section"><div className="wrap max-w-3xl"><div className="card p-6 sm:p-12"><h2>{heading}</h2>{s.intro && <p className="muted mt-3">{s.intro}</p>}<div className="mt-8">{form}</div></div><div className="mt-10 flex justify-center"><ContactList ctx={ctx} /></div></div></section>;
   if (s.variant === "band") return <section data-tone={s.tone ?? "dark"} className="section"><div className="wrap"><h2 className="max-w-3xl">{heading}</h2>{s.intro && <p className="muted mt-4 max-w-xl text-lg">{s.intro}</p>}<div className="mt-10 grid gap-12 lg:grid-cols-[3fr_1fr]">{form}<ContactList ctx={ctx} /></div></div></section>;

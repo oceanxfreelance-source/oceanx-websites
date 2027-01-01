@@ -8,7 +8,7 @@ import { schemas } from "@/lib/schemas";
 import { COLLECTION_MAP, contentSchema, safeUrl } from "@/lib/site/collections";
 import { sectionSettingsSchema, themeSchema } from "@/lib/site/types";
 import type { Json } from "@/lib/supabase/types";
-import { asAdmin, check, UserError } from "../result";
+import { asAdmin, asMember, check, UserError } from "../result";
 import { refreshSite } from "../sites";
 import { checkDomain, detachDomain, isDomainApiConfigured } from "../vercel";
 import { refreshWebsite, snapshotTemplate } from "../website-data";
@@ -68,12 +68,13 @@ export async function applyTemplate(id: string, input: unknown) {
   return onWebsite(id, "Template applied", async (db) => void check(await db.rpc("apply_template", { p_website: id, p_template: schemas.applyTemplate.parse(input).template })));
 }
 
-// Content: every edit is a draft until it is published --------------------------------
+// Content: every edit is a draft until it is published. Open to the owner too: row level security limits them
+// to their own website and to the content types an administrator has opened for editing --------------------------------
 
 const collectionOf = (key: string) => { const c = COLLECTION_MAP.get(key); if (!c) throw new UserError("Unknown content type."); return c; };
 
 export async function saveContent(website: string, key: string, item: string | null, input: unknown) {
-  return asAdmin(async ({ supabase }) => {
+  return asMember(async ({ supabase }) => {
     const collection = collectionOf(key);
     const draft = contentSchema(collection).parse(input) as Json;
     uuid.parse(website);
@@ -89,22 +90,22 @@ export async function saveContent(website: string, key: string, item: string | n
 }
 
 export async function removeContent(website: string, item: string) {
-  return asAdmin(async ({ supabase }) => {
+  return asMember(async ({ supabase }) => {
     const row = check(await supabase.from("website_content").select("id, data").eq("id", uuid.parse(item)).eq("website_id", uuid.parse(website)).single());
-    if (row.data) check(await supabase.from("website_content").update({ draft_deleted: true }).eq("id", item));
-    else check(await supabase.from("website_content").delete().eq("id", item));
+    if (row.data) check(await supabase.from("website_content").update({ draft_deleted: true }).eq("id", item).select("id").single());
+    else check(await supabase.from("website_content").delete().eq("id", item).select("id").single());
     return { ok: true, message: row.data ? "Will be removed when you publish" : "Draft removed" };
   });
 }
 export async function undoRemoveContent(website: string, item: string) {
-  return asAdmin(async ({ supabase }) => {
+  return asMember(async ({ supabase }) => {
     check(await supabase.from("website_content").update({ draft_deleted: false }).eq("id", uuid.parse(item)).eq("website_id", uuid.parse(website)).select("id").single());
     return { ok: true, message: "Kept" };
   });
 }
 
 export async function moveContent(website: string, item: string, by: 1 | -1) {
-  return asAdmin(async ({ supabase }) => {
+  return asMember(async ({ supabase }) => {
     const row = check(await supabase.from("website_content").select("collection").eq("id", uuid.parse(item)).eq("website_id", uuid.parse(website)).single());
     const list = check(await supabase.from("website_content").select("id, position, draft_position").eq("website_id", website).eq("collection", row.collection).order("position").order("created_at"))
       .toSorted((a, b) => (a.draft_position ?? a.position) - (b.draft_position ?? b.position));
@@ -135,14 +136,14 @@ export async function toggleCustomerEditing(website: string, key: string) {
 }
 
 export async function publishContent(id: string) {
-  return asAdmin(async ({ supabase }) => {
+  return asMember(async ({ supabase }) => {
     const n = check(await supabase.rpc("publish_website_content", { p_website: uuid.parse(id) }));
     await refreshWebsite(supabase, id);
     return { ok: true, message: `${n} ${n === 1 ? "change" : "changes"} published` };
   });
 }
 export async function discardContent(id: string) {
-  return asAdmin(async ({ supabase }) => {
+  return asMember(async ({ supabase }) => {
     check(await supabase.rpc("discard_website_drafts", { p_website: uuid.parse(id) }));
     return { ok: true, message: "Unpublished changes discarded" };
   });
@@ -150,10 +151,10 @@ export async function discardContent(id: string) {
 
 // Photos ------------------------------------------------------------------------------
 
-const upload = z.object({ bucket: z.enum(["customer-logos", "website-images", "website-galleries"]), path: z.string().max(300), filename: z.string().max(200) });
+const upload = z.object({ bucket: z.enum(["customer-logos", "website-images", "website-galleries", "website-videos"]), path: z.string().max(300), filename: z.string().max(200) });
 /** The browser uploads straight to storage; this records the file after checking what really arrived. */
 export async function registerMedia(website: string, input: unknown) {
-  return asAdmin(async ({ supabase, profile }) => {
+  return asMember(async ({ supabase, profile }) => {
     const v = upload.parse(input);
     if (!v.path.startsWith(`${uuid.parse(website)}/`)) throw new UserError("That file does not belong to this website.");
     const { data: info, error } = await supabase.storage.from(v.bucket).info(v.path);
@@ -165,14 +166,14 @@ export async function registerMedia(website: string, input: unknown) {
 }
 
 export async function deleteMedia(website: string, id: string) {
-  return asAdmin(async ({ supabase }) => {
+  return asMember(async ({ supabase }) => {
     const m = check(await supabase.from("website_media").select("*").eq("id", uuid.parse(id)).eq("website_id", uuid.parse(website)).single());
     const [content, sections] = await Promise.all([supabase.from("website_content").select("data, draft").eq("website_id", website), supabase.from("website_sections").select("settings").eq("website_id", website)]);
-    if (JSON.stringify([check(content), check(sections)]).includes(m.url)) throw new UserError("This photo is still used on the website. Replace it there first.");
+    if (JSON.stringify([check(content), check(sections)]).includes(m.url)) throw new UserError("This file is still used on the website. Replace it there first.");
     const { error } = await supabase.storage.from(m.bucket).remove([m.path]);
-    if (error) throw new UserError("The photo could not be deleted. Please try again.");
-    check(await supabase.from("website_media").delete().eq("id", id));
-    return { ok: true, message: "Photo deleted" };
+    if (error) throw new UserError("The file could not be deleted. Please try again.");
+    check(await supabase.from("website_media").delete().eq("id", id).select("id").single());
+    return { ok: true, message: "File deleted" };
   });
 }
 
@@ -192,6 +193,7 @@ export async function savePage(website: string, page: string | null, input: unkn
     const row = { title: v.title, show_in_nav: v.show_in_nav, is_enabled: v.is_enabled, seo: { title: v.seo_title, description: v.seo_description } };
     const existing = page ? check(await db.from("website_pages").select("slug").eq("id", uuid.parse(page)).eq("website_id", website).single()) : null;
     const isHome = existing?.slug === "";
+    if (v.slug === "admin") throw new UserError("That web address is reserved for the sign-in link. Choose a different one.");
     if (!isHome && !v.slug) throw new UserError("Give this page a web address, such as about-us.");
     if (isHome && !v.is_enabled) throw new UserError("The home page cannot be hidden.");
     if (page) check(await db.from("website_pages").update({ ...row, slug: isHome ? "" : v.slug }).eq("id", page));

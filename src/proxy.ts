@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isSupabaseConfigured, ROOT_DOMAIN, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
+import { isSupabaseConfigured, ownerUrl, ROOT_DOMAIN, SITE_URL, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
 import { classifyHost, encodeTenant } from "@/lib/host";
 
 const TENANT_API = new Set(["/api/site/enquiry", "/api/site/track"]);
@@ -16,6 +16,8 @@ export async function proxy(request: NextRequest) {
   if (target.kind !== "platform") {
     // Customer hosts only ever reach the public renderer, never platform routes such as /admin.
     if (TENANT_API.has(pathname)) return NextResponse.next();
+    // "business.com/admin" is easy to remember, so it leads the owner to their sign-in.
+    if (pathname === "/admin") return NextResponse.redirect(target.kind === "subdomain" ? ownerUrl(target.slug) : `${SITE_URL}/dashboard`);
     const tenant = encodeTenant(target);
     const url = request.nextUrl.clone();
     if (pathname === "/robots.txt" || pathname === "/sitemap.xml") url.pathname = `/site-files/${tenant}${pathname.replace(/\.\w+$/, "")}`;
