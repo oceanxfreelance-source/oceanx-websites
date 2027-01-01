@@ -87,7 +87,7 @@ export function Hero({ ctx, variant, overlay }: { ctx: Ctx; variant: string; ove
         <section className={`on-photo relative flex min-h-[94svh] flex-col justify-between pb-10 ${overlay ? "pt-32" : "pt-14"}`}>
           <Pic src={image} priority sizes="100vw" className="!absolute inset-0 max-lg:[&_img]:object-[34%_50%]" /><div className="shade even" />
           <h1 className="huge wrap rise relative">{headline}</h1>
-          <div className="wrap relative flex flex-wrap items-end justify-between gap-8"><p className="max-w-md text-lg">{sub}</p><Actions ctx={ctx} /></div>
+          <div className="wrap relative flex flex-wrap items-end justify-between gap-8"><p className="max-w-md text-lg">{sub}</p><Actions ctx={ctx} className="[&_.ghost]:!hidden" /></div>
         </section>
       );
     default:
