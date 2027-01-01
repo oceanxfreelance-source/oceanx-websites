@@ -44,6 +44,7 @@ export const schemas = {
   subscriptionEdit: z.object({ plan: id, cycle: z.enum(["monthly", "annual"]), price: money, discount: money, setup_fee: money, grace: z.preprocess(blankToNull, whole(0, 90).nullable()) })
     .refine((v) => v.discount <= v.price, { message: "The discount cannot exceed the price", path: ["discount"] }),
   payment: z.object({ amount: money.refine((v) => v > 0, "Enter an amount"), method: z.enum(["bank_transfer", "cash", "card", "other"]), reference: text(120), date: day }),
+  slip: z.object({ amount: money.refine((v) => v > 0, "Enter an amount"), reference: text(120), date: day }),
   verifyPayment: z.object({ periods: whole(1, 24), allow_short: yes }),
   reason: z.object({ reason: req("Reason", 500) }),
   requestUpdate: z.object({ status: z.enum(["submitted", "reviewing", "in_progress", "waiting_for_customer", "completed", "rejected"]), message: text(5000) }),
