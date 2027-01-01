@@ -1,1 +1,1 @@
-{ "$schema": "https://openapi.vercel.sh/vercel.json", "crons": [{ "path": "/api/cron/billing", "schedule": "17 20 * * *" }] }
+{ "$schema": "https://openapi.vercel.sh/vercel.json", "regions": ["bom1"], "crons": [{ "path": "/api/cron/billing", "schedule": "17 20 * * *" }] }
