@@ -16,6 +16,8 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^7.1.2",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
     "@supabase/postgrest-js": "^2.121.0",
     "aws4fetch": "^1.0.20",
     "class-variance-authority": "^0.7.1",

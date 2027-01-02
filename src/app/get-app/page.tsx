@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Get the OceanX Admin app", robots: {
 
 export default function GetApp() {
   return (
-    <AuthShell title="Get the app" description="For OceanX administrators. You need your email, password and phone code to sign in.">
+    <AuthShell title="Get the app" description="For OceanX administrators. You need your email, password and fingerprint to sign in.">
       <div className="mt-8 grid gap-8 text-sm">
         <section>
           <h2 className="text-base font-semibold">Android phone</h2>

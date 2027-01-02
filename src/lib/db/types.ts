@@ -570,6 +570,30 @@ isOneToOne: false
 "remove_two_step":
 { Args: { "p_keep_session"?: string,"p_user": string }; Returns: undefined
                            },
+"set_challenge":
+{ Args: { "p_challenge": string,"p_token_hash": string }; Returns: undefined
+                           },
+"take_challenge":
+{ Args: { "p_token_hash": string }; Returns: string | null
+                           },
+"list_passkeys":
+{ Args: { "p_user": string }; Returns: { "id": string,"public_key": string,"counter": number,"transports": string[],"name": string,"created_at": string,"last_used_at": string | null }[]
+                           },
+"add_passkey":
+{ Args: { "p_codes": string[],"p_counter": number,"p_id": string,"p_name": string,"p_public_key": string,"p_session_hash": string,"p_transports": string[],"p_user": string }; Returns: boolean
+                           },
+"use_passkey":
+{ Args: { "p_counter": number,"p_id": string,"p_new_hash": string,"p_token_hash": string }; Returns: boolean
+                           },
+"confirm_session":
+{ Args: { "p_token_hash": string }; Returns: undefined
+                           },
+"remove_second_step":
+{ Args: { "p_passkey": string | null,"p_user": string }; Returns: undefined
+                           },
+"has_authenticator":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
 "export_backup":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -589,7 +613,7 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "session_profile":
-{ Args: { "p_token_hash": string }; Returns: { "id": string,"email": string,"full_name": string,"phone": string | null,"role": Database["public"]["Enums"]["user_role"],"is_active": boolean,"can_set_password": boolean,"has_two_step": boolean }[]
+{ Args: { "p_token_hash": string }; Returns: { "id": string,"email": string,"full_name": string,"phone": string | null,"role": Database["public"]["Enums"]["user_role"],"is_active": boolean,"can_set_password": boolean,"has_two_step": boolean,"just_confirmed": boolean }[]
                            },
 "end_session":
 { Args: { "p_token_hash": string }; Returns: undefined

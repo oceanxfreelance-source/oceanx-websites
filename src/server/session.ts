@@ -53,6 +53,14 @@ export async function endSession() {
   store.delete(SESSION_COOKIE);
 }
 
+/** Uses up a checked passkey. Completes a waiting session under a new cookie, or confirms the open one. */
+export async function finishWithPasskey(key: { id: string; counter: number }, waiting: boolean) {
+  const token = newToken();
+  const ok = check(await createServiceClient().rpc("use_passkey", { p_token_hash: await currentSession(), p_new_hash: fingerprint(token), p_id: key.id, p_counter: key.counter }));
+  if (ok === true && waiting) await remember(token);
+  return ok === true;
+}
+
 /** Single-use link that lets someone choose their password. */
 export async function passwordLink(user: string) {
   const token = newToken();
